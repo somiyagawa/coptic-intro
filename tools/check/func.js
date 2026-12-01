@@ -36,8 +36,8 @@ for(const f of ['sahidic.html','bohairic.html']){
  // search
  await p.fill('#q','関係節');await p.waitForTimeout(500);console.log(' search:',await p.evaluate(()=>document.getElementById('search-title').textContent));
  // general quiz & cards
- await p.fill('#q','');await p.evaluate(()=>document.querySelector('[data-go="quiz"]').click());await p.waitForTimeout(300);await p.screenshot({path:'shots/n_quiz_'+f[0]+'.png'});
- await p.evaluate(()=>document.querySelector('[data-go="cards"]').click());await p.waitForTimeout(300);await p.click('#card');await p.screenshot({path:'shots/n_cards_'+f[0]+'.png'});
+ await p.fill('#q','');await p.evaluate(()=>document.querySelector('[data-go="quiz"]').click());await p.waitForTimeout(300);await p.screenshot({path:(process.env.SHOTS||require('os').tmpdir())+'/n_quiz_'+f[0]+'.png'});
+ await p.evaluate(()=>document.querySelector('[data-go="cards"]').click());await p.waitForTimeout(300);await p.click('#card');await p.screenshot({path:(process.env.SHOTS||require('os').tmpdir())+'/n_cards_'+f[0]+'.png'});
  console.log(' errs',errs);
  await ctx.close();}
 await b.close()})()
