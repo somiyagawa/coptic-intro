@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""ビルド済みのページ（コミット 2003160 の sahidic.html / bohairic.html）に、表示の改良を重ねる。
+"""もとのページ（src/base/ の sahidic.html / bohairic.html）に、表示の改良と追加を重ねる。
 
-    python3 tools/restyle.py BASE_DIR OUT_DIR
+    python3 tools/restyle.py BASE_DIR OUT_DIR        ふだんは tools/build.sh から呼ぶ（BASE_DIR は src/base）
 
-BASE_DIR には改良前のページを置く（git show 2003160:sahidic.html > BASE_DIR/sahidic.html など）。
+src/base/ ははじめ、コミット 2003160 のページと同じものだった。本文の誤りは src/base/ を直接直す。
 同じ入力からは同じ出力ができる。重ねる内容：
   - tools/rs.css   読みやすさの層（文字の大きさ、例文・講読本文・クイズの体裁）
   - tools/rs.js    課を開いたときの DOM の組み直し（例文ブロック、節ごとの訳、語の分析）

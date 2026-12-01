@@ -453,4 +453,6 @@ def apply(t, d):
     t = shared(t, d, S.x, B.x)
     t = sahidic(t, S.x, B.x) if d == 's' else bohairic(t, S.x, B.x)
     t = concord(t, d)
+    import add3                       # 定期の添削で足した項目
+    t = add3.apply(t, d, S.x, B.x)
     return t, S.made, B.made

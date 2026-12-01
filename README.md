@@ -12,11 +12,19 @@ GitHub の main に push すると Vercel が公開します。フレームワ�
 
 ## tools/（公開には含めません）
 
-表示の改良は、ビルド済みのページに後から重ねています。
+ページ（sahidic.html / bohairic.html）は、src/base/（もとのページ）に tools/ の改良と追加を重ねて作ります。
+ページを直接直さず、src/base/ か tools/ を直してから作り直します。定期の添削の手順と記録は REVIEW.md にあります。
 
-    mkdir base && git show 2003160:sahidic.html > base/sahidic.html && git show 2003160:bohairic.html > base/bohairic.html
-    python3 tools/restyle.py base .
+    bash tools/build.sh             # 作り直す（同じ入力からは同じ出力ができる）
+    bash tools/check/corpora.sh     # 照合用のコーパスと辞書を取り、索引を作る（初回だけ）
+    bash tools/check/check.sh       # 検査
 
+- src/base/         もとのページ（はじめはコミット 2003160 のページと同じもの）。課・文法編・講読・付録の本文と語彙のデータ
+- tools/build.sh    作り直し
+- tools/check/      検査と照合の道具：audit.js・func.js・geom.js（ページの検査）、corpora.sh（コーパスと辞書の取得と索引）、
+                    cq.py（節を引く・数える）、verify.py（例文を本文の中で探す）、sec.py（章の本文）、rd.py（語形の読み）、pdiff.py（二つの版の差）
+- tools/artifact.py Claude のアーティファクトに載せる形のファイルを作る
+- tools/add3.py     定期の添削で書き足す項目
 - tools/restyle.py  重ねる処理の本体（活用形の名前を 第一現在・第二完了・第三未来 と書く処理、縮約した不定冠詞 ⲉ-ⲩ-ⲣⲱⲙⲉ の修正、
                     誤っていたグロスの修正（ⲛⲁⲩ「見る」、ⲟⲩⲇⲉ、ⲛ̄ϩⲏⲧ「私の中に」、ϯ-ⲥ̀ⲃⲱ「知恵」）、「コースの構成」の表の修正を含む）
 - tools/ang.py      独立代名詞の短い形（ⲁⲛⲅ̄-、ⲛ̄ⲧⲕ̄-、ⲛ̄ⲧⲉ-、ⲛ̄ⲧⲉⲧⲛ̄-）の説明（第4課、文法1・4・10・15・23、ボハイラ方言版の第4課・文法1）。
@@ -35,6 +43,10 @@ GitHub の main に push すると Vercel が公開します。フレームワ�
 ウェブ版のページがそのまま原稿です。ページを直してから次を実行すると、同じ内容の PDF ができます。
 
     tools/book/build.sh out            # out/sahidic.pdf と out/bohairic.pdf（一冊ずつ順に組む）
+
+Debian / Ubuntu では、次で必要なものが入ります（Noto CJK のフォントは fonts-noto-cjk）。
+
+    apt-get install -y --no-install-recommends texlive-lang-japanese texlive-luatex fonts-sil-gentiumplus fonts-noto-cjk
 
 - tools/book/dump.js       ページを開いて全部の課を組み直し、本文を JSON に書き出す（Playwright）
 - tools/book/tex.py        JSON から LuaLaTeX の原稿を作る。例文・講読本文は 転写／カナ／語形／略号のグロス／やさしいグロス を左そろえで積み、
