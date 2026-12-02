@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """tools/add2.py などに書いた例文 s('…') / b('…') を、コーパスの本文の中で探す。
 
-    python3 tools/check/verify.py [ファイル…]        既定は tools/add2.py と tools/ang.py
+    python3 tools/check/verify.py [ファイル…]        既定は tools/add2.py、tools/ang.py、tools/add3.py
 
 補助記号・ハイフン・｜・⸗・† を外し、ⲑ を ⲧϩ にそろえて比べる。9文字より短いものは引用とみなさない。
   REF?       本文には在るが、すぐ後ろに書いた章節では見つからない（別の箇所の引用、または章節の誤り）
@@ -10,7 +10,7 @@
 import re, sys, os, pickle, unicodedata
 HERE = os.path.dirname(os.path.abspath(__file__))
 DIR = os.environ.get('COPTIC_CORPORA') or os.path.expanduser('~/.cache/coptic-intro')
-files = sys.argv[1:] or [os.path.join(HERE, '..', f) for f in ('add2.py', 'ang.py')]
+files = sys.argv[1:] or [os.path.join(HERE, '..', f) for f in ('add2.py', 'ang.py', 'add3.py')]
 def norm(x):
     x = unicodedata.normalize('NFD', x)
     x = ''.join(c for c in x if not unicodedata.combining(c))
