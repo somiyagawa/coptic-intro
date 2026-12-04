@@ -307,6 +307,8 @@ function abbr(){
   document.querySelectorAll('#apxC table tbody tr').forEach(function(tr){
     var a=tr.cells[0]&&tr.cells[0].textContent.trim(), b=tr.cells[1]&&tr.cells[1].textContent.trim();
     if(a&&b&&/^[A-Z0-9.]+$/.test(a)) ABBR[a]=b;
+    else if(a&&b&&a.indexOf('/')>0){ var ks=a.split(/\s*\/\s*/), vs=b.split('／');      /* 「CIRC / REL / FOC」「状況節／関係節／第二時制」のように並べた行 */
+      if(ks.length===vs.length) ks.forEach(function(k,i){ if(/^[A-Z0-9.]+$/.test(k)&&!ABBR[k]) ABBR[k]=vs[i].trim() }); }
   });
   return ABBR;
 }
