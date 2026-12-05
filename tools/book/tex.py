@@ -369,6 +369,9 @@ def table(tb, ctx, avail=LW, long=True):
             break
     else:
         tot = sum(mn); wid = [m * room / tot for m in mn]
+    # 欄の幅を 0.1pt に丸めた合計が、使える幅を 0.1pt よりはっきり多く超えるとき（TeX が Overfull と報告する）、超えた分をいちばん広い欄から引く
+    rw_ = [round(w, 1) for w in wid]; over = sum(rw_) - room
+    if over > 0.15: k = rw_.index(max(rw_)); wid = list(rw_); wid[k] = math.floor((rw_[k] - over) * 10) / 10
     spec = '@{}' + ''.join('>{\\raggedright\\arraybackslash}p{%.1fpt}' % w for w in wid) + '@{}'
     def row(tr, hd):
         out = []
