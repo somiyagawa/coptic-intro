@@ -541,12 +541,17 @@ def exercise(n, q, a):
             '<button type="button" class="btn ghost btn-ans" aria-expanded="false">解答を見る</button><div class="ans" hidden><p>%s</p></div></div>') % (n, n, q, n, n, a)
 
 def add_exercise(t, sid, num, q, a):
-    """課 sid の練習の並びの最後に一問足し、データの練習の数も一つ増やす。num は足す問の番号（いまの数＋1 であることを確かめる）"""
+    """課 sid の練習の並びの最後に一問足し、付録B（練習問題解答）に同じ解答を入れ、データの練習の数も一つ増やす。
+    num は足す問の番号（いまの数＋1 であることを確かめる）"""
     def f(x):
         have = re.findall(r'data-ex="%s-(\d+)"' % sid[1:], x); assert len(have) == num - 1, (sid, have)
         k = x.rindex('<div class="ex" data-ex='); e = x.index('</p></div></div>', k) + len('</p></div></div>'); assert x.find('<div class="ex"', e) < 0
         return x[:e] + exercise('%s-%d' % (sid[1:], num), q, a) + x[e:]
     t = edit(t, sid, f)
+    def g(x):       # 付録B「練習問題解答」にも同じ解答を入れる（次の課の見出しの前）
+        nxt = '<h3>第%d課</h3>' % (int(sid[1:]) + 1); assert x.count(nxt) == 1, nxt
+        k = x.index(nxt); return x[:k] + '<p>%s-%d %s</p>\n' % (sid[1:], num, a) + x[k:]
+    t = edit(t, 'apxB', g)
     t, n = re.subn(r'("id": "%s", [^{}\[\]]*?"ex": )%d\b' % (sid, num - 1), lambda m: m.group(1) + str(num), t); assert n == 1, (sid, n)
     return t
 
@@ -583,7 +588,7 @@ def accent_s(t, s, b):
     A = [('ⲣⲱⲙⲉ', 'ⲣⲱ', 'ⲱ がある。語末の ⲉ は無強勢'), ('ⲁⲛⲟⲕ', 'ⲛⲟⲕ', 'ⲟ がある'), ('ⲙⲁⲁⲩ', 'ⲙⲁⲁ', '重ね書きの母音'), ('ⲥⲱⲧⲙ̄', 'ⲥⲱ', 'ⲱ がある。上線の付いた音節は無強勢'),
          ('ⲧⲁⲙⲟ', 'ⲙⲟ', 'ⲟ がある。ⲧ- の使役動詞は語末に強勢'), ('ϣⲙ̄ϣⲉ', 'ϣⲙ̄', '語末の ⲉ は無強勢。ほかに母音字が無いので、上線の付いた音節が強勢を担う'),
          ('ⲡ-ⲛⲟⲩⲧⲉ', 'ⲛⲟⲩ', '冠詞は無強勢。語末の ⲉ も無強勢'), ('ϩⲙ̄-ⲡ-ⲏⲓ', 'ⲏⲓ', 'ⲏ がある。前置詞と冠詞は無強勢')]
-    a = '模範解答：' + '　'.join('%s は %s（%s）。' % (C(w), C(p), why) for w, p, why in A) + '位置の見つけ方は文法1。'
+    a = '　'.join('%s は %s（%s）。' % (C(w), C(p), why) for w, p, why in A) + '位置の見つけ方は文法1。'
     return add_exercise(t, 'l1', 3, q, a)
 
 def accent_b(t, s, b):
@@ -631,7 +636,7 @@ def accent_b(t, s, b):
          ('ⲧⲁⲙⲟ', 'ⲙⲟ', 'ⲟ がある。ⲧ- の使役動詞は語末に強勢'), ('ϣⲉⲙϣⲓ', 'ϣⲉⲙ', '語末の ⲓ は無強勢'),
          ('ⲫ̀-ⲛⲟⲩϯ', 'ⲛⲟⲩ', '冠詞は無強勢。語末の ϯ の ⲓ も無強勢。ⲫ は ⲛ の前の有気音で、強勢の位置とは関係がない'),
          ('ϧⲉⲛ-ⲡⲓ-ⲏⲓ', 'ⲏⲓ', 'ⲏ がある。前置詞と冠詞は無強勢'), ('ϣ̀ⲧⲉⲣⲑⲱⲣ', 'ⲑⲱⲣ', 'ⲱ がある。有気音 ⲑ が強勢のある音節の頭にある')]
-    a = '模範解答：' + '　'.join('%s は %s（%s）。' % (C(w), C(p), why) for w, p, why in A) + '位置の見つけ方は文法1。'
+    a = '　'.join('%s は %s（%s）。' % (C(w), C(p), why) for w, p, why in A) + '位置の見つけ方は文法1。'
     return add_exercise(t, 'l1', 4, q, a)
 
 def apply(t, d, s, b):
