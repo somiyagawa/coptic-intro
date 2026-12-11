@@ -38,6 +38,7 @@ PRE = '''ⲡ ⲧ ⲛ ⲙ ⲉ ⲫ ⲑ ϯ ⲡⲉ ⲧⲉ ⲛⲉ ⲟⲩ ⲡⲓ ⲛ�
 
 # 規則では決められない語、規則が誤る語。綴り（補助記号なし）→ 付けない（None）。見つけたらここに足す。
 SKIP = set('ⲧⲙⲛⲧⲁⲧⲥⲃⲃⲉ ⲛⲁⲁⲁ ϩⲁⲗⲁⲥⲥⲁ ⲉⲩ ⲉⲧ ⲣⲉ ⲡⲉⲧⲁ ⲡⲉⲧⲉ ⲛⲉⲧⲉ ⲧⲉⲧⲉ ⲡⲉⲧ ⲛⲉⲧ'.split())
+SUFFIX_STRESSED = set('ⲧⲏⲩⲧⲛ ⲑⲏⲛⲟⲩ ⲧⲏⲛⲟⲩ'.split())      # ⸗ の後に付いても、自分が強勢を担う語尾（前の語は連語形になる。Layton §85）
 BASES = set('ⲁ ⲉ ⲛⲉ ϣⲁ ⲙⲉ ⲙⲡ ⲛⲛⲉ ⲛⲁⲣⲉ'.split())          # ⸗ の前の活用の基（ⲙⲉ⸗ϥ-、ϣⲁ⸗ϥ-）。後ろにハイフンが書かれていなくても、強勢を持たない
 
 # 聖名の略記（ノミナ・サクラ）：略さない形に直してから位置を決める。カナは略さない形の読みで書いてあるので、対応もその形で取る。
@@ -159,6 +160,7 @@ def pick(parts, d):
     best = None
     for k, (w, after) in enumerate(parts):
         before = parts[k - 1][1] if k else ''
+        if before == '⸗' and after != '-' and strip_marks(w) in SUFFIX_STRESSED: best = k; continue
         if after == '-' or before == '⸗' or not w: continue
         if after == '⸗' and k + 1 < len(parts) and parts[k + 1][1] == '-': continue      # 活用の基（ⲁ⸗ϥ-）
         if after == '⸗' and strip_marks(w) in BASES: continue
@@ -213,7 +215,9 @@ def mark(t, d, stats=None):
     def joiner_after(m):
         x = head[m.end():m.end() + 40]; x = re.sub(r'^(?:</span>)+', '', x); return x[:1] if x[:1] in '-⸗' else ''
     def joiner_before(m):
-        k = head.rfind('<span class="rb', 0, m.start()); return head[k - 1:k] if k > 0 and head[k - 1:k] in '-⸗' else ''
+        k = head.rfind('<span class="rb', 0, m.start()); W = '<span class="copt" lang="cop">'
+        while k > 0 and head.endswith(W, 0, k): k -= len(W)      # ⸗ や - が、コプト語の外枠の前に書いてある（⸗ⲓ、-ϥ と一つだけ挙げる所）
+        return head[k - 1:k] if k > 0 and head[k - 1:k] in '-⸗' else ''
     info = [(joiner_before(m), joiner_after(m)) for m in ms]
     out = []; pos = 0
     for n, m in enumerate(ms):
@@ -238,7 +242,8 @@ def mark(t, d, stats=None):
             if ''.join(p for p, _ in parts) != w0: why = 'segmismatch'
             elif single:
                 nxt = info[n + 1] if n + 1 < len(ms) else ('', '')
-                if after == '-' or before == '⸗': why = 'bound'
+                if before == '⸗' and after != '-' and strip_marks(w0) in SUFFIX_STRESSED: lex = w0
+                elif after == '-' or before == '⸗': why = 'bound'
                 elif after == '⸗' and nxt[0] == '⸗' and nxt[1] == '-': why = 'bound'
                 else: lex = w0
             else:
