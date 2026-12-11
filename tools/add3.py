@@ -583,7 +583,8 @@ def accent_s(t, s, b):
                   + s('ⲡⲓⲥⲧⲉⲩⲉ') + '「信じる」）で使われ、ギリシア語のどの形のアクセントを受け継いだのかがはっきりしません（Layton §32、Peust §6.1.5）。')
         return after(x, '長い母音は強勢のある所だけ', c1 + '\n' + c1b + '\n' + c2 + '\n' + c3)
     t = edit(t, 'gr1', gr1)
-    t = edit(t, 'l1', lambda x: tail(x, '強勢', '位置の見つけ方は、文法1「強勢の位置の見つけ方」にまとめてあります。'))
+    t = edit(t, 'l1', lambda x: tail(x, '強勢', 'カタカナの読みでは、強勢のあるカナを太字にし、上に ´ を付けて示します（' + s('ⲣⲱⲙⲉ') + '、' + s('ⲁⲛⲟⲕ')
+                                    + '）。ギリシア語由来の語、固有名詞、綴りから位置を決められない語には付けていません。位置の見つけ方は、文法1「強勢の位置の見つけ方」にまとめてあります。'))
     q = ('次の語とまとまりで、強勢のある音節はどこか。手がかりも述べよ：' + '、'.join(C(w) for w in ['ⲣⲱⲙⲉ', 'ⲁⲛⲟⲕ', 'ⲙⲁⲁⲩ', 'ⲥⲱⲧⲙ̄', 'ⲧⲁⲙⲟ', 'ϣⲙ̄ϣⲉ', 'ⲡ-ⲛⲟⲩⲧⲉ', 'ϩⲙ̄-ⲡ-ⲏⲓ']) + '。')
     A = [('ⲣⲱⲙⲉ', 'ⲣⲱ', 'ⲱ がある。語末の ⲉ は無強勢'), ('ⲁⲛⲟⲕ', 'ⲛⲟⲕ', 'ⲟ がある'), ('ⲙⲁⲁⲩ', 'ⲙⲁⲁ', '重ね書きの母音'), ('ⲥⲱⲧⲙ̄', 'ⲥⲱ', 'ⲱ がある。上線の付いた音節は無強勢'),
          ('ⲧⲁⲙⲟ', 'ⲙⲟ', 'ⲟ がある。ⲧ- の使役動詞は語末に強勢'), ('ϣⲙ̄ϣⲉ', 'ϣⲙ̄', '語末の ⲉ は無強勢。ほかに母音字が無いので、上線の付いた音節が強勢を担う'),
@@ -628,6 +629,7 @@ def accent_b(t, s, b):
     def l1(x):
         c = card('強勢（アクセント）', '強勢は、一続きのまとまりに一つです。エジプト語起源の語では、' + C('ⲏ') + '・' + C('ⲟ') + '・' + C('ⲱ') + ' のある音節に強勢があり、語末の '
                  + C('ⲓ') + ' には強勢がありません（' + b('ⲣⲱⲙⲓ') + ' ˈrô.mi、' + b('ⲁ̀ⲛⲟⲕ') + ' a.ˈnok）。前に付く冠詞や活用の基には強勢がありません。'
+                 'カタカナの読みでは、強勢のあるカナを太字にし、上に ´ を付けて示します。ギリシア語由来の語、固有名詞、綴りから位置を決められない語には付けていません。'
                  '位置の見つけ方は、文法1「強勢の位置の見つけ方」にまとめてあります。')
         return after(x, 'カタカナの書き方', c)
     t = edit(t, 'l1', l1)
@@ -642,5 +644,13 @@ def accent_b(t, s, b):
 def apply(t, d, s, b):
     t = shared(t, d, s, b)
     t = sahidic(t, s, b) if d == 's' else bohairic(t, s, b)
+    t = decided_s(t, s, b) if d == 's' else decided_b(t, s, b)
     t = accent_s(t, s, b) if d == 's' else accent_b(t, s, b)
-    return decided_s(t, s, b) if d == 's' else decided_b(t, s, b)
+    import accent, os                                   # カタカナに強勢の印を付ける（かならず、いちばん最後。tools/accent.py）
+    st = {}; t = accent.mark(t, d, st); na = st.pop('_noalign', []); lg = st.pop('_log', [])
+    if os.environ.get('AC_LOG'):
+        import json
+        json.dump(lg, open(os.environ['AC_LOG'] + '.' + d + '.json', 'w', encoding='utf-8'), ensure_ascii=False)
+    print(d, 'accent', sorted(st.items(), key=lambda x: -x[1]))
+    if os.environ.get('AC_SHOW'): print('  noalign:', ' / '.join('%s=%s' % x for x in na[:60]))
+    return t

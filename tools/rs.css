@@ -113,6 +113,9 @@ td.nw{white-space:nowrap}
 .rt .rl,.rt .rk{font-size:1em;height:1.25em;overflow:visible}
 .rt .rl{color:var(--muted)}
 .rt .rk{color:var(--accent);font-weight:500}
+/* 強勢のあるカナ（tools/accent.py）：太字と、上の ´ */
+.rk .ac{position:relative;font-weight:800}
+.rk .ac::before{content:"";position:absolute;left:50%;top:-.17em;width:.46em;height:.12em;background:currentColor;border-radius:.06em;transform:translateX(-30%) rotate(-40deg)}
 .gl,.gp{font-size:calc(var(--u)*.82);line-height:1.4;letter-spacing:0}
 .gl{color:var(--fg);margin-top:5px}
 .gp{color:var(--ok);margin-top:1px}

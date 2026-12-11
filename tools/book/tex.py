@@ -96,6 +96,7 @@ def kana_tex(rk):
     for c in rk.children:
         if isinstance(c, NavigableString): out.append(esc(str(c)))
         elif has(c, 'kc'): out.append('\\kc{' + esc(c.get_text()) + '}')
+        elif has(c, 'ac'): out.append('\\ac{' + esc(c.get_text()) + '}')          # 強勢のあるカナ
         else: out.append(esc(c.get_text()))
     return ''.join(out)
 def kana_w(rk, fs):
@@ -221,6 +222,7 @@ def inline(node, ctx, parts=None):
             elif 'dg' in k: out.append('{\\copfont\\dg{}}')
             elif 'sc' in k: out.append('\\gsc{' + esc(c.get_text().lower()) + '}')
             elif 'kc' in k: out.append('\\kc{' + esc(c.get_text()) + '}')
+            elif 'ac' in k: out.append('\\ac{' + esc(c.get_text()) + '}')
             elif c.name in ('strong', 'b'): out.append('\\textbf{\\sffamily '); walk(c); out.append('}')
             elif c.name in ('em', 'i'): out.append('\\emph{'); walk(c); out.append('}')
             elif c.name == 'small': out.append('{\\footnotesize '); walk(c); out.append('}')
