@@ -40,6 +40,38 @@ PRE = '''ⲡ ⲧ ⲛ ⲙ ⲉ ⲫ ⲑ ϯ ⲡⲉ ⲧⲉ ⲛⲉ ⲟⲩ ⲡⲓ ⲛ�
 SKIP = set('ⲧⲙⲛⲧⲁⲧⲥⲃⲃⲉ ⲛⲁⲁⲁ ϩⲁⲗⲁⲥⲥⲁ ⲉⲩ ⲉⲧ ⲣⲉ ⲡⲉⲧⲁ ⲡⲉⲧⲉ ⲛⲉⲧⲉ ⲧⲉⲧⲉ ⲡⲉⲧ ⲛⲉⲧ'.split())
 BASES = set('ⲁ ⲉ ⲛⲉ ϣⲁ ⲙⲉ ⲙⲡ ⲛⲛⲉ ⲛⲁⲣⲉ'.split())          # ⸗ の前の活用の基（ⲙⲉ⸗ϥ-、ϣⲁ⸗ϥ-）。後ろにハイフンが書かれていなくても、強勢を持たない
 
+# 聖名の略記（ノミナ・サクラ）：略さない形に直してから位置を決める。カナは略さない形の読みで書いてあるので、対応もその形で取る。
+# ギリシア語・ヘブライ語由来の聖名は、ギリシア語のアクセントの位置（Ἰησοῦς、Χριστός、πνεῦμα、σωτήρ、σταυρός、Ἰερουσαλήμ、Ἰσραήλ、Δαυίδ）。
+ABBR = {'ⲓⲏⲥ': 'ⲓⲏⲥⲟⲩⲥ', 'ⲓⲥ': 'ⲓⲏⲥⲟⲩⲥ', 'ⲭⲥ': 'ⲭⲣⲓⲥⲧⲟⲥ', 'ⲭⲣⲥ': 'ⲭⲣⲓⲥⲧⲟⲥ', 'ⲡⲛⲁ': 'ⲡⲛⲉⲩⲙⲁ', 'ϫⲥ': 'ϫⲟⲉⲓⲥ', 'ϭⲥ': 'ϭⲟⲓⲥ', '⳪': 'ϭⲟⲓⲥ', 'ⲫϯ': 'ⲫⲛⲟⲩϯ',
+        'ⲉⲑⲩ': 'ⲉⲑ-ⲟⲩⲁⲃ', 'ⲉⲧⲩ': 'ⲉⲧ-ⲟⲩⲁⲁⲃ',          # - の前は、前に付く形（強勢を持たない）
+        'ⲥⲱⲣ': 'ⲥⲱⲧⲏⲣ', 'ⲥⲏⲣ': 'ⲥⲱⲧⲏⲣ', 'ⲓⲗⲏⲙ': 'ⲓⲉⲣⲟⲩⲥⲁⲗⲏⲙ', 'ⲑⲓⲗⲏⲙ': 'ⲑⲓⲉⲣⲟⲩⲥⲁⲗⲏⲙ', 'ⲓⲏⲗ': 'ⲓⲥⲣⲁⲏⲗ', 'ⲇⲁⲇ': 'ⲇⲁⲩⲓⲇ', 'ⲥ⳨ⲟⲥ': 'ⲥⲧⲁⲩⲣⲟⲥ'}
+ABBR_B = {'ⲭⲥ': 'ⲭ̀ⲣⲓⲥⲧⲟⲥ', 'ⲭⲣⲥ': 'ⲭ̀ⲣⲓⲥⲧⲟⲥ', 'ⲡⲛⲁ': 'ⲡ̀ⲛⲉⲩⲙⲁ', 'ⲫϯ': 'ⲫ̀ⲛⲟⲩϯ'}          # ボハイラ版：読みにジンキムの音節（エふ、エプ、エフ）がある
+SACRED = {'ⲓⲏⲥⲟⲩⲥ': 'ⲟⲩ', 'ⲭⲣⲓⲥⲧⲟⲥ': 'ⲟ', 'ⲡⲛⲉⲩⲙⲁ': 'ⲉ', 'ⲥⲱⲧⲏⲣ': 'ⲏ', 'ⲥⲧⲁⲩⲣⲟⲥ': 'ⲟ', 'ⲓⲉⲣⲟⲩⲥⲁⲗⲏⲙ': 'ⲏ', 'ⲑⲓⲉⲣⲟⲩⲥⲁⲗⲏⲙ': 'ⲏ', 'ⲓⲥⲣⲁⲏⲗ': 'ⲏ', 'ⲇⲁⲩⲓⲇ': 'ⲓ'}
+ABBR_MARK = re.compile('[\ufe24-\ufe26\u0305\u2ce6\u2ce8\u2cea]')
+
+def expand(w0, d):
+    """略記なら (前に付く形, 略さない形) を返す。略記でなければ None。前に付く形は、書いてある字と記号（ジンキム・上線）のまま"""
+    if not ABBR_MARK.search(w0): return None
+    nf = unicodedata.normalize('NFD', w0.replace('-', '').replace('⸗', '').replace('|', ''))
+    for i, c in enumerate(nf):
+        if unicodedata.combining(c): continue
+        tail = nf[i:]; key = strip_marks(tail)
+        if key in ABBR and ABBR_MARK.search(tail):
+            pre = ''.join(x for x in nf[:i] if not ('\ufe24' <= x <= '\ufe26' or x == '\u0305'))
+            full = ABBR_B[key] if d == 'b' and key in ABBR_B else ABBR[key]
+            if '-' in full: a, full = full.rsplit('-', 1); pre += a.replace('-', '')
+            return pre, full
+    return None
+
+def sacred(lex):
+    """聖名（前に冠詞などが付いていてもよい）なら、強勢のある母音字の位置（NFD での番号）を返す"""
+    nf = unicodedata.normalize('NFD', lex); plain = strip_marks(lex); pre = set(PRE)
+    for base, v in SACRED.items():
+        if plain.endswith(base):
+            p = plain[:-len(base)]
+            if p == '' or p in pre or (p[0] in 'ⲉⲛⲙ' and p[1:] in pre): return nf.rindex(v)
+    return None
+
 VOW = 'ⲁⲉⲏⲓⲟⲱ'
 ROW = {'a': 'アカガサザタダナハバパマヤラワァャ', 'i': 'イキギシジチヂニヒビピミリィ', 'u': 'ウクグスズツヅヌフブプムユルヴゥュ',
        'e': 'エケゲセゼテデネヘベペメレェ', 'o': 'オコゴソゾトドノホボポモヨロヲォョ'}
@@ -87,6 +119,10 @@ def stressed(lex, d):
     """語（まとまりの最後の語）の綴りから、強勢のある核の番号を返す。決められなければ None と理由"""
     plain = strip_marks(lex)
     if not plain: return None, 'empty'
+    at = sacred(lex)
+    if at is not None:
+        k = [i for i, x in enumerate(nuclei(lex, d)) if x[1] == at]
+        if k: return k[0], 'sacred'
     if re.search('[\ufe24-\ufe26\u0305]|\u2ce6', lex): return None, 'abbr'          # 聖名の略記
     if plain in CLITIC[d] or plain in SKIP: return None, 'clitic'
     if plain not in NATIVE and (plain in GREEK or plain in NAMES or any(plain.startswith(p) and len(plain) - len(p) >= 4 and (plain[len(p):] in GREEK or plain[len(p):] in NAMES) for p in PRE)
@@ -162,7 +198,12 @@ def align(a, b):
         else: j -= 1
     return res
 
-UNIT = re.compile(r'<span class="rt" aria-hidden="true"><span class="rl">(.*?)</span><span class="rk">(.*?)</span></span><span class="rw">(?:<span class="w0">)?(.*?)</span>(?:<span class="w1">(.*?)</span>)?', re.S)
+import os
+WHY = set(os.environ.get('AC_WHY', '').split(',')) - {''}
+# 読みの一単位。中に別の単位（<span>）を含まない形に限る：もとの本文には、読みが二重に付いている箇所（単語欄や解答欄。表示のときに rs.js が一重に戻す）があり、
+# ゆるい形（.*?）で取ると、外側の単位が内側の単位の頭まで呑みこんで、実際に表示される内側の単位に印が付かなかった（2026-12-11）。
+_IN = r'(?:[^<]|<i class="kc">|</i>|<sup class="dg">|</sup>)*'
+UNIT = re.compile(r'<span class="rt" aria-hidden="true"><span class="rl">([^<]*)</span><span class="rk">(' + _IN + r')</span></span><span class="rw">(?:<span class="w0">)?(' + _IN + r')</span>(?:<span class="w1">(' + _IN + r')</span>)?')
 TAG = re.compile(r'<[^>]+>')
 
 def mark(t, d, stats=None):
@@ -181,7 +222,12 @@ def mark(t, d, stats=None):
         if 'class="ac"' in rk: continue
         raw = w0; w0 = w0.replace('-', '').replace('⸗', '').replace('|', '')
         seg = TAG.sub('', w1).replace('†', '').replace('|', '').strip() if w1 is not None else raw.replace('|', '')
-        if ' ' in seg: why = 'phrase'
+        ex = expand(raw, d)
+        if ex:                                                   # 聖名の略記：略さない形で位置を決める
+            w0 = ex[0] + ex[1]
+            if after == '-': why = 'bound'
+            else: lex = ex[1]; off = len(unicodedata.normalize('NFD', ex[0]))
+        elif ' ' in seg: why = 'phrase'
         else:
             parts = []; cur = ''
             for c in seg:
@@ -200,7 +246,7 @@ def mark(t, d, stats=None):
                 k = pick(parts, d)
                 if k is None: why = 'bound'
                 else: lex = parts[k][0]; off = len(unicodedata.normalize('NFD', ''.join(p for p, _ in parts[:k])))
-            if lex and w1 is not None:
+            if lex and w1 is not None and sacred(lex) is None:
                 gp = re.search(r'<span class="gp">(.*?)</span>', head[m.end():m.end() + 900], re.S)
                 if gp and re.fullmatch(r'[ァ-ヶー・＝]{3,}', TAG.sub('', gp.group(1)).split('-')[-1].split('・')[-1] or 'x'): why = 'name'; lex = None
         k = None
@@ -218,6 +264,7 @@ def mark(t, d, stats=None):
                 if stats is not None: st.setdefault('_log', []).append((why, lex, ''.join(tok[:i0]) + '[' + ''.join(tok[i0:i1]) + ']' + ''.join(tok[i1:])))
             else: why = 'noalign'
         st[why] = st.get(why, 0) + 1
+        if WHY and strip_marks(raw) in WHY: print('WHY', raw, why, repr(before), repr(after), TAG.sub('', head[max(0, m.start() - 200):m.start()])[-40:].replace('\n', ' '))
         if why == 'noalign' and stats is not None: st.setdefault('_noalign', []).append((w0, TAG.sub('', rk)))
     out.append(head[pos:])
     return ''.join(out) + tail
