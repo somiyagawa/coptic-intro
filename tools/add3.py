@@ -445,6 +445,89 @@ def bohairic(t, s, b):
     t = edit(t, 'gr14', gr14)
     return t
 
+# ── 2026-12-11　「決まったこと」の適用（REVIEW.md の 7A。原本の文法書で確かめたもの）──────────────────────────
+def first_word(seg, old, new):
+    """seg の中にあるルビつきの語 old（ちょうど一か所）を、new（s() か b() で作った一語）に替える。前後の語や記号はそのまま残す"""
+    key = old + '</span></span>'; assert seg.count(key) == 1, (old, seg.count(key))
+    j = seg.index(key) + len(key); i = seg.rindex('<span class="rb">', 0, j)
+    pre = '<span class="copt" lang="cop">'; assert new.startswith(pre) and new.endswith('</span>') and new.count('class="rb"') == 1
+    return seg[:i] + new[len(pre):-len('</span>')] + seg[j:]
+
+def decided_s(t, s, b):
+    def gr6(x):
+        # ϩⲁⲧⲛ̄- と ϩⲁϩⲧⲛ̄- は別の前置詞（Layton『A Coptic Grammar』§209：ϩⲁⲧⲛ̄-、ϩⲁⲧⲟⲟⲧ⸗ と ϩⲁϩⲧⲛ̄-、ϩⲁϩⲧⲏ⸗）。第6課の書き方に合わせて二行にする。
+        #   sahidica.nt：ϩⲁⲧⲟⲟⲧ 0 節、ϩⲁϩⲧⲏ 17 節。
+        key = '<td>〜のそばに</td>'; assert x.count(key) == 1
+        k = x.index(key); p = x.rindex('<tr>', 0, k); q = x.index('</tr>', k) + 5; assert 'ϩⲁϩⲧⲏ' in x[p:q] and 'ϩⲁⲧⲟⲟⲧ' in x[p:q]
+        return (x[:p] + tr(s('ϩⲁⲧⲛ̄') + '-', s('ϩⲁⲧⲟⲟⲧ') + '⸗', '〜のそばに') + '\n'
+                + tr(s('ϩⲁϩⲧⲛ̄') + '-', s('ϩⲁϩⲧⲏ') + '⸗', '〜のもとに、〜のそばに（新約聖書の人称形はこちら）') + x[q:])
+    t = edit(t, 'gr6', gr6)
+    def gr8(x):
+        # ⲧ- の使役の行：ⲧⲁⲙⲟ の状態形 ⲧⲁⲙⲏⲩ† はコーパスに 0。四つの形がそろって本文に在る ⲧⲁⲗⲟ に替える
+        #   （ⲁϥⲧⲁⲗⲉ- マタイ 19:15、ⲁⲩⲧⲁⲗⲟϥ マルコ 4:36、ⲡⲉⲧⲧⲁⲗⲏⲩ 黙示録 6:2）。
+        x = row(x, '知らせる', lambda c: [c[0], s('ⲧⲁⲗⲟ'), s('ⲧⲁⲗⲉ') + '-', s('ⲧⲁⲗⲟ') + '⸗', DG(s('ⲧⲁⲗⲏⲩ†')), '上げる、載せる'])
+        # ϯ の命令形：ⲙⲁ⸗ という人称形は無い。Layton §366：ϯ、ϯ-（まれに ⲙⲁ-）、ⲧⲁⲁ⸗。「〜に与えなさい」は ⲙⲁ ⲛⲁ⸗（ヨハネ 4:15、ルカ 15:12）。
+        #   ⲁⲩ-「渡しなさい」は別の命令形（同 §366）。ⲧⲁⲁϥ ⲛⲁⲛ マタイ 6:11。
+        x = row(x, '与えなさい', lambda c: [c[0], s('ϯ') + '、' + s('ⲧⲁⲁ') + '⸗、' + s('ⲙⲁ ⲛⲁ') + '⸗', '与えなさい'])
+        k = card('「与える」の命令形', s('ϯ') + ' の命令形は ' + s('ϯ') + '、' + s('ϯ') + '-（まれに ' + s('ⲙⲁ') + '-）、' + s('ⲧⲁⲁ') + '⸗ です（'
+                 + s('ⲧⲁⲁ⸗ϥ ⲛⲁ⸗ⲛ') + '「それを私たちに与えてください」マタイ 6:11）。「〜に与えなさい」は ' + s('ⲙⲁ ⲛⲁ') + '⸗ と言います（'
+                 + s('ⲙⲁ ⲛⲁ⸗ⲓ') + '「私に与えてください」ヨハネ 4:15）。' + s('ⲁⲩ') + '-「渡しなさい」は、これとは別の命令形です。')
+        return after(x, 'ⲧ- の使役動詞の命令', k)
+    t = edit(t, 'gr8', gr8)
+    def l9(x):
+        x = between(x, 'で終わる使役動詞は、', ' の型です。', s('ⲧⲁⲗⲟ') + '「上げる、載せる」、' + s('ⲧⲁⲗⲉ') + '-、' + s('ⲧⲁⲗⲟ') + '⸗、' + DG(s('ⲧⲁⲗⲏⲩ†')))
+        return sub1(x, ' の型です。', ' の型です（' + s('ⲧⲁⲙⲟ') + '「知らせる」も同じ型ですが、状態形は新約聖書に例がありません）。')
+    t = edit(t, 'l9', l9)
+    def l15(x):
+        # ⲉⲧⲃⲉ- ⲡ-ⲧⲣⲉ⸗ はどの索引にも 0。Layton §493 の決まった言い方は ϩⲓⲧⲙ̄-ⲡⲧⲣⲉ-（"because of …-ing"）。本文：ϩⲓⲧⲙⲡⲧⲣⲉⲕⲡⲁⲣⲁⲃⲁ ⲙⲡⲛⲟⲙⲟⲥ ローマ 2:23。
+        a, z = '「彼が〜した後」、', '「彼が〜するので」。'; assert x.count(a) == 1 and x.count(z) == 1
+        p = x.index(a) + len(a); q = x.index(z); assert p < q
+        return (x[:p] + first_word(x[p:q], 'ⲉⲧⲃⲉ', s('ϩⲓⲧⲙ̄')) + '「彼が〜することによって、〜するので」（'
+                + s('ϩⲓⲧⲙ̄-ⲡ-ⲧⲣⲉ⸗ⲕ-ⲡⲁⲣⲁⲃⲁ ⲙ̄-ⲡ|ⲛⲟⲙⲟⲥ') + '「あなたが律法に背くことによって」ローマ 2:23）。' + x[q + len(z):])
+    t = edit(t, 'l15', l15)
+    return t
+
+def decided_b(t, s, b):
+    def gr5(x):
+        # 16 は ⲙⲉⲧ-ⲥⲟⲟⲩ（Müller『Grammatik des Bohairischen』Tab. 9-8。14 は ⲙⲉⲧ-ϥ̀ⲧⲱⲟⲩ で、いまのまま）。
+        return between(x, '「15」、', '「16」', b('ⲙⲉⲧ-ⲥⲟⲟⲩ'))
+    t = edit(t, 'gr5', gr5)
+    def l8(x):
+        # ⲙⲁⲣⲉⲕ- は無い（Müller Tab. 10-1：ⲙⲁⲣⲓ-、ⲙⲁⲣⲉϥ-、ⲙⲁⲣⲉⲥ-、ⲙⲁⲣⲉⲛ-、ⲙⲁⲣⲟⲩ-、名詞主語 ⲙⲁⲣⲉ-。bohairic.nt にも 0）。gr9 の説明と合わせる。
+        a = '（1単）、'; assert x.count(a) == 1; p = x.index(a) + len(a); z = '</span></span></span>-、'; q = x.index(z, p) + len(z)
+        assert 'ⲙⲁⲣⲉⲕ' in x[p:q] and x[p:q].count('class="rw"') == 1
+        x = x[:p] + x[q:]; k = x.index('（3複）。', p) + len('（3複）。')
+        return x[:k] + '二人称の形はなく、二人称には命令形を使います。' + x[k:]
+    t = edit(t, 'l8', l8)
+    def gr8(x):
+        # サイード方言版と同じ（ⲁⲩⲧⲁⲗⲉ- マルコ 11:7、ⲁϥⲧⲁⲗⲟϥ マルコ 15:36、ⲉϥⲧⲁⲗⲏⲟⲩⲧ ヨハネ 12:15）。
+        return row(x, '知らせる', lambda c: [c[0], b('ⲧⲁⲗⲟ'), b('ⲧⲁⲗⲉ') + '-', b('ⲧⲁⲗⲟ') + '⸗', DG(b('ⲧⲁⲗⲏⲟⲩⲧ†')), '上げる、載せる'])
+    t = edit(t, 'gr8', gr8)
+    def l9(x):
+        x = between(x, 'で終わる使役動詞：', '。独立形の長い母音',
+                    b('ⲧⲁⲗⲟ') + '「上げる、載せる」、' + b('ⲧⲁⲗⲉ') + '-、' + b('ⲧⲁⲗⲟ') + '⸗、' + DG(b('ⲧⲁⲗⲏⲟⲩⲧ†'))
+                    + '（' + b('ⲧⲁⲙⲟ') + '「知らせる」も同じ型ですが、状態形は新約聖書に例がありません）')
+        # ⲙⲓⲥⲓ の状態形：表は「—」、すぐ下の「母音の型」は ⲙⲟⲥⲓ† で食い違っていた。Müller Tab. 8-1 の型（ⲓ／ⲉ／ⲁ／ⲟ…ⲓ）のとおり ⲙⲟⲥⲓ† を入れる。
+        return sub1(x, '<td>—</td>\n<td>産む</td>', '<td>' + DG(b('ⲙⲟⲥⲓ†')) + '</td>\n<td>産む</td>')
+    t = edit(t, 'l9', l9)
+    def l15(x):
+        # 文頭の ⲁⲛ は疑問の小辞。否定の ⲁⲛ のグロス（neg「ない」）が付いていた。略号 Q を付録C に足す。
+        a = '（否定の答えを予期）で作ります：'; assert x.count(a) == 1; p = x.index(a)
+        g = '<span class="gl"><i class="sc">neg</i></span><span class="gp">ない</span>'; k = x.index(g, p); assert k - p < 600
+        return x[:k] + '<span class="gl"><i class="sc">q</i></span><span class="gp">〜か</span>' + x[k + len(g):]
+    t = edit(t, 'l15', l15)
+    def l16(x):
+        # ⲉⲑⲃⲉ- ⲑⲣⲉ⸗ は bohairic.nt に 0。Müller の理由の節は ϫⲉ-、ⲉⲑⲃⲉ ϫⲉ-、ⲉⲫⲙⲁ ϫⲉ- で、使役不定詞を使う形は無い。bohairic.nt：ⲉⲑⲃⲉ ϫⲉ 27 節。
+        a, z = '「彼が〜した後」、', '「彼が〜するので」。'; assert x.count(a) == 1 and x.count(z) == 1
+        p = x.index(a); q = x.index(z) + len(z); assert 'ⲉⲑⲃⲉ' in x[p:q] and q - p < 1500
+        return x[:p] + '「彼が〜した後」。理由（〜するので）は、使役不定詞ではなく ' + b('ⲉⲑⲃⲉ ϫⲉ') + '- の節で表します。' + x[q:]
+    t = edit(t, 'l16', l16)
+    def apxC(x):
+        return rows(x, '<td>QUOT</td>', tr('Q', '疑問の小辞（文頭の ' + b('ⲁⲛ') + '「〜か」）', '第15課'))
+    t = edit(t, 'apxC', apxC)
+    return t
+
 def apply(t, d, s, b):
     t = shared(t, d, s, b)
-    return sahidic(t, s, b) if d == 's' else bohairic(t, s, b)
+    t = sahidic(t, s, b) if d == 's' else bohairic(t, s, b)
+    return decided_s(t, s, b) if d == 's' else decided_b(t, s, b)
