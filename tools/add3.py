@@ -789,14 +789,68 @@ def stem_long_b(t):
     print('b stem-long', n[0])
     return head + rest
 
+def std_note_s(t, s, b):
+    """7A-13（2026-12-12 適用）：標準の形（Layton の綴り）で引いている gr25・gr27 に、第1〜18課の詳説と同じ断りを添える。直した形は tools/add2.py の冒頭の一覧にも書いた。"""
+    def gr25(x):
+        return sub1(x, 'ここでは、数の書き方と、序数・分数・配分などの言い方をまとめます。', 'ここでは、数の書き方と、序数・分数・配分などの言い方をまとめます。'
+                    '聖書の箇所を添えた例は、上線と分かち書きを編者が加え、綴りの揺れは標準の形（Layton の綴り）にそろえました（' + s('ⲧⲃ̄ⲧ') + '「魚」：マタイ 14:17 の本文は ' + C('ⲧⲏⲃⲧ')
+                    + '。' + s('ⲧⲁⲓⲟⲩ') + '「50」：ヨハネ 21:11 の本文は ' + C('ⲧⲁⲉⲓⲟⲩ') + '）。')
+    t = edit(t, 'gr25', gr25)
+    def gr27(x):
+        return sub1(x, 'ここでは、新約聖書の実例に基づいて、型を整理します。', 'ここでは、新約聖書の実例に基づいて、型を整理します。'
+                    '例は、上線と分かち書きを編者が加え、綴りの揺れは標準の形（Layton の綴り）にそろえました（' + s('ⲛ̄ⲥⲱ⸗ⲓ') + '：ヨハネ 15:20 の本文は ' + C('ⲛⲥⲱⲉⲓ') + '。'
+                    + s('ⲟⲩⲛ̄ⲧⲏ⸗ⲧⲛ̄') + '：ルカ 17:6 の本文は ' + C('ⲟⲩⲛⲧⲏ ⲧⲉⲛ') + '）。')
+    t = edit(t, 'gr27', gr27)
+    return t
+
+def christos_b(t):
+    """7A-14（2026-12-12 適用）：章節を添えた引用の ⲡⲓⲭ̀ⲣⲓⲥⲧⲟⲥ を、新約聖書の本文の ⲡ̀ⲭ̀ⲣⲓⲥⲧⲟⲥ にする（方針2）。bohairic.nt：ヨハネ 1:20、マタイ 1:16、ルカ 22:67、
+    マタイ 26:63、ヨハネ 11:27 はいずれも ⲡⲭⲣⲓⲥⲧⲟⲥ。説明・作例・典礼の句（l1・l19・l22・l24・apxB・apxD）の ⲡⲓⲭ̀ⲣⲓⲥⲧⲟⲥ はそのまま。"""
+    RK_OLD = 'ピ・エ<i class="kc">ふ</i>リ<i class="kc">ス</i>ト<i class="kc">ス</i>'
+    RK_NEW = 'エ<i class="kc">プ</i>・エ<i class="kc">ふ</i>リ<i class="kc">ス</i>ト<i class="kc">ス</i>'
+    n = [0]
+    def fix(x):
+        a = x.count('ⲡⲓⲭ̀ⲣⲓⲥⲧⲟⲥ')
+        x = x.replace('<span class="rl">pikʰristos</span><span class="rk">' + RK_OLD, '<span class="rl">əpkʰristos</span><span class="rk">' + RK_NEW)
+        x = x.replace('ⲡⲓ-ⲭ̀ⲣⲓⲥⲧⲟⲥ', 'ⲡ̀-ⲭ̀ⲣⲓⲥⲧⲟⲥ').replace('ⲡⲓⲭ̀ⲣⲓⲥⲧⲟⲥ', 'ⲡ̀ⲭ̀ⲣⲓⲥⲧⲟⲥ'); n[0] += a
+        return x
+    for sid in ('gr15', 'gr18', 'l14'):
+        t = edit(t, sid, fix)
+    def l4(x):
+        i = x.index('マタイ 26:63、ヨハネ 11:27 の句'); a = x.rindex('<li', 0, i); b = x.index('</li>', i)
+        seg = fix(x[a:b])
+        seg = seg.replace('マタイ 26:63、ヨハネ 11:27 の句', 'マタイ 26:63、ヨハネ 11:27 の句。新約聖書の本文は ' + C('ⲡ̀ⲭ̀ⲣⲓⲥⲧⲟⲥ') + '、教会では ' + C('ⲡⲓⲭ̀ⲣⲓⲥⲧⲟⲥ') + ' とも言います', 1)
+        return x[:a] + seg + x[b:]
+    t = edit(t, 'l4', l4)
+    print('b christos', n[0])
+    return t
+
+def church_nt_b(t, s, b):
+    """7A-15（2026-12-12 適用）：教会の形を残し、新約聖書の本文の形を一言添える（方針2）。bohairic.nt：ⲁⲧⲛⲟⲃⲓ 2 節（マタイ 12:7、27:24）、ⲁⲑⲛⲟⲃⲓ 0。
+    ⲉⲣⲏⲩ 100 節（マタイ 1:18 ほか）、ⲉⲣⲏⲟⲩ 2 節。ⲛⲧⲛⲁⲩ 13 節（マタイ 24:3 ほか）、ⲛⲑⲛⲁⲩ 0（Müller pp. 57・150 は (ⲛ)ⲑⲛⲁⲩ）。"""
+    def add_to_li(x, word, text):
+        for m in re.finditer(re.escape(word), x):                 # その語が最初に出る項目・段落・表の欄（練習問題の中は飛ばす）の終わりに足す
+            i = m.start()
+            if x.rfind('class="ex', 0, i) > max(x.rfind('</div>', 0, i), -1) and 'ex-q' in x[x.rfind('class="ex', 0, i):i]: continue
+            best = max((x.rfind('<' + tg, 0, i), tg) for tg in ('li>', 'p>', 'td>', 'li ', 'p ', 'td '))
+            tg = best[1][:-1].strip('>').strip()
+            e = x.index('</' + tg + '>', i); return x[:e] + text + x[e:]
+        raise KeyError(word)
+    t = edit(t, 'l17', lambda x: add_to_li(x, 'ⲁⲑⲛⲟⲃⲓ', '（' + b('ⲁⲑⲛⲟⲃⲓ') + '「罪のない」は教会の形です。新約聖書の本文では ' + b('ⲁⲧⲛⲟⲃⲓ') + ' と書きます：マタイ 12:7、27:24）'))
+    t = edit(t, 'gr19', lambda x: add_to_li(x, 'ⲉⲣⲏⲟⲩ', '新約聖書の本文では ' + b('ⲉⲣⲏⲩ') + ' と書くことが多く（' + b('ⲛⲟⲩⲉⲣⲏⲩ') + '、マタイ 1:18 ほか）、' + b('ⲉⲣⲏⲟⲩ') + ' は教会の形です。'))
+    t = edit(t, 'l15', lambda x: add_to_li(x, '疑問詞：', '（' + b('ⲛ̀ⲑ̀ⲛⲁⲩ') + '「いつ」は教会の形です。新約聖書の本文では ' + b('ⲛ̀ⲧⲛⲁⲩ') + ' と書きます：マタイ 24:3）'))
+    return t
+
 def apply(t, d, s, b):
     t = shared(t, d, s, b)
     t = sahidic(t, s, b) if d == 's' else bohairic(t, s, b)
     t = decided_s(t, s, b) if d == 's' else decided_b(t, s, b)
     t = r1212_s(t, s, b) if d == 's' else r1212_b(t, s, b)
+    if d == 's': t = std_note_s(t, s, b)
+    if d == 'b': t = church_nt_b(t, s, b)
     if d == 's': t = nta_s(conj_s(t))
     t = re_nosep(t, d)
-    if d == 'b': t = stem_long_b(t)
+    if d == 'b': t = stem_long_b(christos_b(t))
     t = accent_s(t, s, b) if d == 's' else accent_b(t, s, b)
     import add4                                         # 2026-12-12：コラム「当時の発音と、いまの読み方」と、方言の呼び方（古典サイード方言・教会ボハイラ方言）
     t = add4.column(t, d, s, b); t = add4.naming(t, d)
