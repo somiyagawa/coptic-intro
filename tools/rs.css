@@ -335,6 +335,9 @@ html.pres .vbar{display:none}
   .vbar .vb-t{display:none}
   .vbar .vb-h{margin-left:4px}
   :root[data-gloss="ex"] :is(.igt-l,.igx-l,blockquote) .rb.g,:root[data-gloss="all"] .rb.g,:root[data-gloss="text"] blockquote .rb.g{margin-right:.95em}
+  /* 長いグロスの付いた一語が、行の幅より広くなることがある（サイード第21課・ボハイラ第23課のマタイ 5:4）。そのときだけグロスを折り返して、ページが横に動かないようにする（2026-12-13）。
+     行に収まる語は、今までと同じ幅のまま */
+  .rb.g .gl,.rb.g .gp{white-space:normal}
   .vs{grid-template-columns:2.1em minmax(0,1fr);column-gap:4px}
   .lesson-body li.igt{column-gap:10px;padding:14px 14px 11px 12px}
   blockquote.rd{padding:2px 12px 4px 10px}

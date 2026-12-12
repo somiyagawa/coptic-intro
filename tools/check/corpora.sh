@@ -33,4 +33,6 @@ rm -rf "$D/_x"
 python3 "$HERE/tt_sent_index.py" "$D/allS.pkl" "$D/allS/*.tt"
 # 教会の典礼書（ボハイラ方言の「教会の形」を確かめるのに使う。取れなくても先へ進む）
 COPTIC_CORPORA="$D" python3 "$HERE/lit.py" get || echo "典礼書は取れませんでした（lit.py は使えません。pdftotext が無いときは apt-get install poppler-utils）"
+# サイード方言の新約聖書のもう一つの本文（Horner 1911。コーパスの本文と違う語形を見つけたときに照らす。取れなくても先へ進む）
+COPTIC_CORPORA="$D" python3 "$HERE/horner.py" get || echo "Horner の本文は取れませんでした（horner.py は使えません）"
 echo "資料の置き場所: $D"
