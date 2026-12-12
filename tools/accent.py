@@ -248,7 +248,7 @@ def mark(t, d, stats=None):
                 else: lex = w0
             else:
                 if parts[-1][0] == '' and len(parts) > 1 and parts[-2][1] == '⸗': parts = parts[:-1] + [('', '')]
-                k = pick(parts, d)
+                k = pick(parts, d) if after != '-' else None      # 後ろにハイフンが続く人称つきの形（ⲛ̄ⲧⲁ⸗ϥ-ⲉⲓ の ⲛ̄ⲧⲁ⸗ϥ）は、次の語に付く（2026-12-12）
                 if k is None: why = 'bound'
                 else: lex = parts[k][0]; off = len(unicodedata.normalize('NFD', ''.join(p for p, _ in parts[:k])))
             if lex and w1 is not None and sacred(lex) is None:

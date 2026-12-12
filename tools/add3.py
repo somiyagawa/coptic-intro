@@ -407,7 +407,7 @@ def bohairic(t, s, b):
         #       ⲉϣⲱⲡ＋接続法＋ϣⲧⲉⲙ はマタイ 6:15 の 1 節。
         i, e = li_span(x, '否定'); seg = x[i:e]; a = seg.index('を入れます（') + len('を入れます（'); q = seg.index('、マタイ 6:15）'); old = seg[a:q]
         assert old.count('<span') == old.count('</span>') and 'ⲭⲱ' in old
-        x = body(x, '否定', b('ϣⲁⲛ') + ' の代わりに ' + b('ϣ̀ⲧⲉⲙ') + '- を入れます（' + b('ⲉϣⲱⲡ ⲇⲉ ⲁ⸗ϥ-ϣ̀ⲧⲉⲙ-ⲥⲱⲧⲉⲙ ⲛ̀ⲥⲱ⸗ⲕ') + '「彼があなたの言うことを聞かないなら」、マタイ 18:16。名詞主語は '
+        x = body(x, '否定', b('ϣⲁⲛ') + ' の代わりに ' + b('ϣ̀ⲧⲉⲙ') + '- を入れます（' + b('ⲉ̀ϣⲱⲡ ⲇⲉ ⲁ⸗ϥ-ϣ̀ⲧⲉⲙ-ⲥⲱⲧⲉⲙ ⲛ̀ⲥⲱ⸗ⲕ') + '「彼があなたの言うことを聞かないなら」、マタイ 18:16。名詞主語は '
                  + b('ⲁⲣⲉ|ϣ̀ⲧⲉⲙ') + '-、ヨハネ 12:24）。接続法の形にも入れます（' + old + '、マタイ 6:15）。')
         # 訂正：引用を本文のとおりにする。ヨハネ 8:42 の本文は ⲛⲁⲣⲉⲧⲉⲛⲛⲁⲙⲉⲛⲣⲓⲧ ⲡⲉ（ⲙⲉⲛⲣⲓⲧⲧ と書いた語は bohairic.nt に無い）。
         x = body(x, '名詞文の例', b('ⲉ̀ⲛⲉ ⲫ̀ⲛⲟⲩϯ ⲡⲉⲧⲉⲛⲓⲱⲧ ⲡⲉ ⲛⲁ⸗ⲣⲉⲧⲉⲛ-ⲛⲁ-ⲙⲉⲛⲣⲓⲧ ⲡⲉ') + '「神があなた方の父であったなら、あなた方は私を愛したでしょうに」（ヨハネ 8:42。'
@@ -711,11 +711,77 @@ def r1212_b(t, s, b):
     t = edit(t, 'gr24', gr24)
     return t
 
+def conj_s(t):
+    """7A-5（2026-12-12 適用）：サイード方言の接続法を ⲛⲅ̄-・ⲛϥ̄-・ⲛⲥ̄- と書く（方針1：多いほうと Layton §352 の ⲛϥ̄-）。カナは ネグ・ネフ・ネス。
+    否定の ⲛ̄-ⲅ̄-（l4 の ⲛ̄ⲅ̄-ⲥⲱⲧⲙ̄ ⲁⲛ、l10・l11 の ⲛ̄ϥ̄- … ⲁⲛ）、文法1 の一般の説明、数詞 ⲣ̄ⲛ̄ⲅ̄、3人称複数 ⲛ̄ⲥⲉ- は変えない。"""
+    i = t.find('<script id="data"'); head, rest = (t[:i], t[i:]) if i >= 0 else (t, '')
+    secs = [(m.start(), m.group(1)) for m in re.finditer(r'<section class="view lesson" id="([^"]+)"', head)]
+    sec = lambda p: [n for a, n in secs if a <= p][-1] if secs and secs[0][0] <= p else ''
+    U = re.compile(r'(<span class="rl">)(ənə([gfs])|əns(?=</))([^<]*</span><span class="rk">)(エネ|エン(?=<i class="kc">ス</i></span>))'
+                   r'((?:[^<]|<i class="kc">|</i>)*</span></span><span class="rw">(?:<span class="w0">)?)ⲛ̄([ⲅϥⲥ])̄?([^<]*)(</span>(?:<span class="w1">ⲛ̄[ⲅϥⲥ]̄?(?=-))?)')
+    n = [0]
+    def rep(m):
+        sc = sec(m.start()); after = re.sub(r'<[^>]+>', '', re.sub(r'<span class="rt" aria-hidden="true">.*?</span></span>', '', head[m.end():m.end() + 600], flags=re.S))
+        bare = m.group(8) == ''
+        if sc in ('gr1', 'gr25', 'l10', 'l11') and bare: return m.group(0)
+        if sc == 'l4' and 'ⲥⲱⲧⲙ̄ ⲁⲛ' in after[:40]: return m.group(0)
+        if m.group(2) == 'əns' and sc not in ('l13', 'gr9'): return m.group(0)
+        if sc in ('gr1', 'gr25'): return m.group(0)
+        c = m.group(7); n[0] += 1
+        rl = 'nə' + ({'ⲅ': 'g', 'ϥ': 'f', 'ⲥ': 's'}[c])
+        rk = 'ネ' if m.group(5) == 'エネ' else 'ネ'
+        w1 = m.group(9)
+        if 'w1' in w1: w1 = re.sub(r'ⲛ̄([ⲅϥⲥ])̄?$', lambda k: 'ⲛ' + k.group(1) + '̄', w1)
+        return m.group(1) + rl + m.group(4) + rk + m.group(6) + 'ⲛ' + c + '̄' + m.group(8) + w1
+    head = U.sub(rep, head)
+    print('s conj', n[0])
+    return head + rest
+
+def re_nosep(t, d):
+    """7A-6（2026-12-12 適用）：ⲣⲉ（2人称女性単数・名詞主語の形、2人称複数 ⲣⲉⲧⲉⲛ）の前に ⸗ を書かない（文法9 の表の書き方）。
+    サイード l7 の表の ⲙ̄ⲡ⸗ⲓ- も ⲙ̄ⲡⲓ-。グロスの付いた語（w1。ⲁ⸗ⲣⲉⲧⲉⲛ-ϣⲁⲛ-ⲛⲁϩϯ など）は、グロスの = と対応しているので変えない（REVIEW.md 7B）。"""
+    i = t.find('<script id="data"'); head, rest = (t[:i], t[i:]) if i >= 0 else (t, '')
+    parts = re.split(r'(<span class="w1">[^<]*</span>)', head); n = 0
+    for k in range(0, len(parts), 2):
+        n += parts[k].count('⸗ⲣⲉ'); parts[k] = parts[k].replace('⸗ⲣⲉ', 'ⲣⲉ')
+        if d == 's': n += parts[k].count('ⲙ̄ⲡ⸗ⲓ'); parts[k] = parts[k].replace('ⲙ̄ⲡ⸗ⲓ', 'ⲙ̄ⲡⲓ')
+    print(d, 're-nosep', n)
+    return ''.join(parts) + rest
+
+def nta_s(t):
+    """7A-7（2026-12-12 適用）：サイード方言の第二完了と完了の関係節を ⲛ̄ⲧⲁ⸗・ⲉⲛⲧⲁ⸗（名詞主語は ⲛ̄ⲧⲁ-・ⲉⲛⲧⲁ-）と一続きに書く（方針1：多いほう）。
+    読みの付いた二つの語（ⲛ̄ⲧ ＋ ⲁ）を一語にし、グロスも多いほうの書き方（foc.prf、rel.prf）にする。ⲙⲛ̄ⲧ-ⲁⲧ- などは別の語なので変えない。"""
+    i = t.find('<script id="data"'); head, rest = (t[:i], t[i:]) if i >= 0 else (t, '')
+    KR = r'(?:[^<]|<i class="kc">|</i>)*'
+    # 1. 地の文・表：読みの付いた二語 ⲛ̄ⲧ / ⲉⲛⲧ / ⲧⲉⲛⲧ ＋ - ＋ ⲁ…
+    P = re.compile(r'<span class="rb"><span class="rt" aria-hidden="true"><span class="rl">([^<]*)t</span><span class="rk">(' + KR + r')<i class="kc">ト</i></span></span><span class="rw">(ⲛ̄ⲧ|ⲉⲛⲧ|ⲧⲉⲛⲧ)</span></span>-'
+                   r'<span class="rb"><span class="rt" aria-hidden="true"><span class="rl">a([^<]*)</span><span class="rk">ア(' + KR + r')</span></span><span class="rw">ⲁ([^<]*)</span></span>')
+    n1 = [0]
+    def m1(m):
+        n1[0] += 1
+        return ('<span class="rb"><span class="rt" aria-hidden="true"><span class="rl">%sta%s</span><span class="rk">%sタ%s</span></span><span class="rw">%sⲁ%s</span></span>'
+                % (m.group(1), m.group(4), m.group(2), m.group(5), m.group(3), m.group(6)))
+    head = P.sub(m1, head)
+    # 2. グロスの付いた語
+    n2 = [0]
+    def m2(m):
+        n2[0] += 1; w1, gl, gp = m.group(1), m.group(2), m.group(3)
+        w1 = w1.replace('ⲛ̄ⲧ-ⲁ', 'ⲛ̄ⲧⲁ').replace('ⲉⲛⲧ-ⲁ', 'ⲉⲛⲧⲁ')
+        foc = 'foc' in gl and 'rel' not in gl
+        gl = re.sub(r'(<i class="sc">)(foc|rel)(</i>)-(<i class="sc">)prf(</i>)', r'\1\2\3.\4prf\5', gl)
+        gp = gp.replace('〜のは-〜した・', '〜したのは・').replace('〜する（所の）-〜した・', '〜した（所の）・')
+        return '<span class="w1">%s</span></span></span><span class="gl">%s</span><span class="gp">%s</span>' % (w1, gl, gp)
+    head = re.sub(r'<span class="w1">([^<]*(?:ⲛ̄ⲧ|ⲉⲛⲧ)-ⲁ[^<]*)</span></span></span><span class="gl">(.*?)</span><span class="gp">(.*?)</span>', m2, head)
+    print('s nta', n1[0], n2[0])
+    return head + rest
+
 def apply(t, d, s, b):
     t = shared(t, d, s, b)
     t = sahidic(t, s, b) if d == 's' else bohairic(t, s, b)
     t = decided_s(t, s, b) if d == 's' else decided_b(t, s, b)
     t = r1212_s(t, s, b) if d == 's' else r1212_b(t, s, b)
+    if d == 's': t = nta_s(conj_s(t))
+    t = re_nosep(t, d)
     t = accent_s(t, s, b) if d == 's' else accent_b(t, s, b)
     # 一字の子音だけの形（ϥ-、⸗ϥ、ⲕ-、⸗ⲥ など）にも読みを付ける（2026-12-11、宮川さんの指摘「ϥ にカタカナなどがないのはなぜ」）。
     # もとの本文では、母音の無い一字の接頭辞・接尾辞だけが読みなしだった。字そのものを挙げる所（文字の表など）は変えない。
