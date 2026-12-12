@@ -967,6 +967,93 @@ def stem_long_b(t):
 #   ・std_note_s（7A-13）の断りのうち、ヨハネ 21:11「本文は ⲧⲁⲉⲓⲟⲩ」とルカ 17:6「本文は ⲟⲩⲛⲧⲏ ⲧⲉⲛ」は逆だった（原綴りは ⲧⲁⲓⲟⲩ、ⲟⲩⲛⲧⲏ ⲧⲛ）。
 #   ・christos_b（7A-14）の書き換えは正しい。同じことを d1213_b の weak がしている（説明は gr2 と付録D にも足した）。
 
+# ── 2026-12-13　組10（講読の課 l19〜l24）の添削 ──────────────────────────────────────────────────────────────
+#   作り直しの終わり近く（強勢の印の前）で、章の中の決まった文字列を置き換える。練習の解答は付録B にも同じものがあるので、両方を直す。
+def apx_lesson(x, n, fn):
+    """付録B の中の、第 n 課の解答の部分だけを書き換える"""
+    a = x.index('<h3>第%d課</h3>' % n); e = x.index('<h3>第%d課</h3>' % (n + 1), a)
+    return x[:a] + fn(x[a:e]) + x[e:]
+def suball(x, old, new, count):
+    assert x.count(old) == count, (old[:60], x.count(old)); return x.replace(old, new)
+INNER = lambda h: h[len('<span class="copt" lang="cop">'):-len('</span>')]      # s(…)・b(…) の外側の枠を外したもの
+
+def g10_s(t, s, b):
+    # 第19課　練習 19-1：本文の ⲙⲁⲣⲉ- は四回（12月13日に 10節を本文の ⲙⲁⲣⲉϥϣⲱⲡⲉ ⲟⲛ に直したため）。問いを本文に合わせ、解答に参照先を添える
+    def l19(x):
+        x = sub1(x, '- の形を三つ抜き出し、それぞれの主語を示せ。', '- の形を三つ抜き出し、それぞれの主語を示せ（本文には四回出ますが、一つは同じ形のくり返しです）。')
+        return a19(x)
+    a19 = lambda x: sub1(x, '、前置されている）。', '、前置されている）。' + s('ⲙⲁⲣⲉ⸗ϥ-ϣⲱⲡⲉ') + ' は、「地の上でも」の前にもう一度出る。願望の形は第8課、主語を前に出す言い方は文法28。')
+    t = edit(t, 'l19', l19); t = edit(t, 'apxB', lambda x: apx_lesson(x, 19, a19))
+    # 第20課　訳：4節の ⲡⲉ ⲡⲱⲛϩ は時を限らない名詞文（過去の印 ⲛⲉ- が無い）。同じ節の後半は「光である」と訳してある
+    #         練習 20-1：述語に不定冠詞の付いた名詞文は「分類」（文法15「述語が不定か定か」）。文法注も不定冠詞のことを言っている
+    def l20(x):
+        x = sub1(x, '4 彼のうちにあって命であった。', '4 彼のうちにあって命である。')
+        return a20(x)
+    a20 = lambda x: sub1(x, 'は名詞文の過去で、分類・同定を表す。', 'は名詞文の過去で、主語を種類に分類する（述語の名詞に不定冠詞が付いている。文法15）。')
+    t = edit(t, 'l20', l20); t = edit(t, 'apxB', lambda x: apx_lesson(x, 20, a20))
+    # 第21課　文法注：本文の切り方（ⲛ-ⲉⲧ⸗ⲟⲩ-ⲛⲁ-）に合わせる（表記の決まり：関係節 ⲉⲧ⸗ϥ̄-）。「強調構文」が分裂文であることと、参照先を添える
+    def l21(x):
+        a = x.index('：強調構文。「人々が慰めるのは彼らである」。'); k = x.rfind('<li>', 0, a); head = x[k:a]
+        U = lambda w: r'<span class="rb"><span class="rt" aria-hidden="true">(?:(?!<span class="rw">).)*<span class="rw">%s</span></span>' % w
+        head2, n = re.subn(U('ⲉⲧ') + '-' + U('ⲟⲩ'), lambda m: INNER(s('ⲉⲧ⸗ⲟⲩ')), head, flags=re.S); assert n == 1, n
+        x = x[:k] + head2 + x[a:]
+        return sub1(x, '：強調構文。「人々が慰めるのは彼らである」。', '：強調構文（分裂文。第17課、文法16）。「人々が慰めるのは彼らである」。')
+    t = edit(t, 'l21', l21)
+    # 第23課　訳：17節の ⲟⲩⲛ̄-ⲟⲩⲏⲣ は「どれほど多くの〜がいることか」（文法注のとおり）。ⲛ̄ⲧⲉ-ⲡⲁⲓⲱⲧ「私の父の」も訳に出す
+    #         グロス：20節 ⲉ⸗ϥ-ⲙ̄-ⲡ-ⲟⲩⲉ の ⲙ̄- は場所の「に」（文法注「述語は ⲙ̄-ⲡ-ⲟⲩⲉ『遠くに』」。17節 ⲙ̄-ⲡⲉⲓ-ⲙⲁ と同じ書き方）
+    #         グロス：24節の ϫⲉ- は理由（訳「〜のだから」。ギリシア語 ὅτι）。第21課と同じ「なぜなら-」にする
+    OUE = ('-<i class="sc">lnk</i>-<i class="sc">def</i>.<i class="sc">m</i>-遠く</span><span class="gp">〜ながら・彼-の-その-遠く',
+           '-に-<i class="sc">def</i>.<i class="sc">m</i>-遠く</span><span class="gp">〜ながら・彼-に-その-遠く')
+    def l23(x):
+        x = sub1(x, '父の所では、あれほど多くの雇い人がパンに満ち足りているのに、私はここで飢えて死のうとしている。',
+                 '父の雇い人は、どれほど多くの者がパンに満ち足りていることか。それなのに私は、ここで飢えて死のうとしている。')
+        x = suball(x, OUE[0], OUE[1], 3)
+        a = x.index('. 24 <span class="copt" lang="cop">'); old = '<span class="gl"><i class="sc">quot</i>-</span><span class="gp">と-</span>'
+        k = x.index(old, a); assert k - a < 420, k - a
+        return x[:k] + '<span class="gl">なぜなら-</span>' + x[k + len(old):]
+    t = edit(t, 'l23', l23); t = edit(t, 'apxB', lambda x: apx_lesson(x, 23, lambda y: suball(y, OUE[0], OUE[1], 1)))
+    return t
+
+def g10_b(t, s, b):
+    # 第19課　訳：ⲙ̀ⲫ̀ⲣⲏϯ ϩⲱ⸗ⲛ ⲛ̀ⲧⲉ⸗ⲛ-ⲭⲱ ⲉ̀ⲃⲟⲗ は「私たちも赦すように」（逐語注「私たち自身も〜のように」）。願いの文ではない
+    t = edit(t, 'l19', lambda x: sub1(x, '私たちの負い目をお赦しください。私たちも、私たちに負い目のある人々を赦しますように。',
+                                      '私たちの負い目をお赦しください、私たちも、私たちに負い目のある人々を赦すように。'))
+    # 第20課　本文は ⲙ̀ⲡⲉ ⲡⲓⲭⲁⲕⲓ ⲧⲁϩⲟϥ（bohairic.nt ヨハネ 1:5 の原綴り。文法注も「Horner の主本文に従う」）。逐語注と練習の解答に、ϣ̀- の付いた形が残っていた
+    #         練習 20-1 の解答：ⲛⲉ のグロスが cop.pl（複数の「である」）になっていた。本文と同じ pst（〜だった）にする
+    #         述語に不定冠詞の付いた名詞文は「分類」（次の文法注と、文法15「述語が不定か定か」）
+    TA = INNER(b('ⲧⲁϩⲟ⸗ϥ'))
+    COP = ('<span class="gl"><i class="sc">cop</i>.<i class="sc">pl</i></span><span class="gp">である</span>', '<span class="gl"><i class="sc">pst</i></span><span class="gp">〜だった</span>')
+    def a20(x, ncop):
+        x = suball(x, COP[0], COP[1], ncop)
+        x = sub1(x, '分類・同定を表す。', '主語を種類に分類する（文法15）。')
+        x, n = re.subn(r'目的語は .*?（＝', lambda m: '目的語は ' + b('ⲧⲁϩⲟ⸗ϥ') + ' の ⸗' + C('ϥ') + '（＝', x, flags=re.S); assert n == 1, n
+        return x
+    def l20(x):
+        a = x.index('<span class="rb"><span class="rt" aria-hidden="true"><span class="rl">əštahof</span>'); z = '- は可能「〜できる」</td>'; e = x.index(z, a) + len(z)
+        assert x[a:e].count('<td>') == 1 and e - a < 1500, (e - a)
+        x = x[:a] + TA + '</span></td>\n<td>「闇はそれを捉えなかった」否定完了＋名詞主語。' + b('ⲧⲁϩⲟ⸗ϥ') + ' は ' + b('ⲧⲁϩⲟ') + '「捉える、追いつく」の人称形＋「それを」</td>' + x[e:]
+        x = sub1(x, '）、同定（', '）、分類（')
+        return a20(x, 2)
+    t = edit(t, 'l20', l20); t = edit(t, 'apxB', lambda x: apx_lesson(x, 20, lambda y: a20(y, 0)))      # 付録B の ⲛⲉ は、はじめから pst
+    # 第22課　追加：文法・文化注の言う「生まれた」と「造られた」の区別は、本文のすぐ後の句にある。その句を引く
+    #         出典：時課の祈り（アグピア）の信条 ⲟⲩⲙⲓⲥⲓ ⲡⲉ ⲟⲩⲑⲁⲙⲓⲟ ⲁⲛ ⲡⲉ · ⲟⲩⲟ̀ⲙⲟⲟⲩⲥⲓⲟⲥ ⲡⲉ ⲛⲉⲙ ⲫⲓⲱⲧ（lit.py：19 行。アグピア 4、聖体礼儀書 1 ほか）
+    t = edit(t, 'l22', lambda x: sub1(x, 'がそれを担います。</li>', 'がそれを担います。その句は、この課の本文のすぐ後に続きます：'
+                                      + b('ⲟⲩ-ⲙⲓⲥⲓ ⲡⲉ ⲟⲩ-ⲑⲁⲙⲓⲟ ⲁⲛ ⲡⲉ') + '「生まれた者であって、造られた者ではない」、' + b('ⲟⲩ-ⲟ̀ⲙⲟⲟⲩⲥⲓⲟⲥ ⲡⲉ ⲛⲉⲙ ⲫ̀-ⲓⲱⲧ')
+                                      + '「父と同一本質である」（時課の祈り〔アグピア〕の信条）。どれも「述語＋' + b('ⲡⲉ') + '」の名詞文で、否定の ' + b('ⲁⲛ') + ' は述語と '
+                                      + b('ⲡⲉ') + ' の間に入ります（第4課）。</li>'))
+    # 第23課　グロス：四つの ϫⲉ- は理由（逐語注「なぜなら」、訳「〜だからである」）。引用の印（quot）になっていた
+    t = edit(t, 'l23', lambda x: suball(x, '<span class="w1">ϫⲉ-</span></span></span><span class="gl"><i class="sc">quot</i>-</span><span class="gp">と-</span>',
+                                        '<span class="w1">ϫⲉ-</span></span></span><span class="gl">なぜなら-</span>', 4))
+    # 第24課　グロス：(c) ⲙ̀-ⲫ︤ϯ︥ ⲡⲓⲗⲟⲅⲟⲥ は ⲁⲥⲙⲓⲥⲓ の目的語（逐語注「神なる言葉を」）。(e) ⲡⲓⲱ̀ⲟⲩ ⲙ̀ⲫ̀ⲓⲱⲧ の ⲙ̀- は与格（逐語注「栄光は父に」）
+    def l24(x):
+        x = sub1(x, '<span class="w1">ⲙ̀-ⲫ︤ϯ︥</span></span></span><span class="gl"><i class="sc">gen</i>-神</span><span class="gp">の-神</span>',
+                 '<span class="w1">ⲙ̀-ⲫ︤ϯ︥</span></span></span><span class="gl"><i class="sc">obj</i>-神</span><span class="gp">を-神</span>')
+        old = '<span class="w1">ⲙ̀-ⲫ̀-ⲓⲱⲧ</span></span></span><span class="gl"><i class="sc">obj</i>-<i class="sc">def</i>.<i class="sc">m</i>-父</span><span class="gp">を-その-父</span>'
+        assert x.count(old) == 2; k = x.rindex(old); assert k > x.index('(e)')
+        return x[:k] + old.replace('<i class="sc">obj</i>-', '<i class="sc">dat</i>-').replace('を-その-父', 'に-その-父') + x[k + len(old):]
+    t = edit(t, 'l24', l24)
+    return t
+
 def apply(t, d, s, b):
     t = shared(t, d, s, b)
     t = sahidic(t, s, b) if d == 's' else bohairic(t, s, b)
@@ -980,6 +1067,7 @@ def apply(t, d, s, b):
     t = accent_s(t, s, b) if d == 's' else accent_b(t, s, b)
     import add4                                         # 2026-12-12：コラム「当時の発音と、いまの読み方」と、方言の呼び方（古典サイード方言・教会ボハイラ方言）
     t = add4.column(t, d, s, b); t = add4.naming(t, d)
+    t = g10_s(t, s, b) if d == 's' else g10_b(t, s, b)         # 2026-12-13　組10（講読の課）の添削
     # 一字の子音だけの形（ϥ-、⸗ϥ、ⲕ-、⸗ⲥ など）にも読みを付ける（2026-12-11、宮川さんの指摘「ϥ にカタカナなどがないのはなぜ」）。
     # もとの本文では、母音の無い一字の接頭辞・接尾辞だけが読みなしだった。字そのものを挙げる所（文字の表など）は変えない。
     f = s if d == 's' else b; cons = 'ⲃⲅⲇⲍⲑⲕⲗⲙⲛⲝⲡⲣⲥⲧⲫⲭⲯϣϥϧϩϫϭ'
@@ -1007,6 +1095,8 @@ def apply(t, d, s, b):
         else: return m.group(0)
         return m.group(1) + rl + m.group(3) + rk + m.group(5) + m.group(6)
     t = UN.sub(reread, head) + rest
+    import xread                                        # もう一方の方言の語の読みを、その方言の版の読みにそろえる（2026-12-13。tools/xread.py）
+    xs = {}; t = xread.apply(t, d, xs); print(d, 'other-dialect readings', xs)
     import accent, os                                   # カタカナに強勢の印を付ける（かならず、いちばん最後。tools/accent.py）
     st = {}; t = accent.mark(t, d, st); na = st.pop('_noalign', []); lg = st.pop('_log', [])
     if os.environ.get('AC_LOG'):
