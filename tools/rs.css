@@ -285,6 +285,7 @@ html.pres .vbar{display:none}
 
 /* ホーム */
 .hero p{color:var(--fg);font-size:1.02rem;max-width:42em}
+.hero h1{word-break:keep-all;overflow-wrap:anywhere}   /* 題名は、決めた切れ目（wbr）で折り返す */
 .scripts small{font-size:.85rem;font-family:var(--font-body)}
 .btn{font-size:1rem;padding:11px 20px}
 .h-sec{font-size:1.2rem}

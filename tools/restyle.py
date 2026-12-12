@@ -180,9 +180,11 @@ def layer(t):
     t = one(t, "if(r===q.r){score++; fb.textContent=", "if(r===q.r){score++; fb.className='q-fb ok'; fb.textContent=")
     t = one(t, "else{b.classList.add('wrong'); fb.textContent=", "else{b.classList.add('wrong'); fb.className='q-fb ng'; fb.textContent=")
     # 上の帯の題：狭い画面で折り返す位置を決めておく
-    for old, new in (('基礎コプト語サイード方言文法入門', '基礎コプト語<wbr>サイード方言<wbr>文法入門'), ('コプト語教会ボハイラ方言入門', 'コプト語教会<wbr>ボハイラ方言<wbr>入門')):
+    for old, new in (('基礎コプト語古典サイード方言文法入門', '基礎コプト語<wbr>古典サイード方言<wbr>文法入門'), ('コプト語教会ボハイラ方言入門', 'コプト語教会<wbr>ボハイラ方言<wbr>入門')):
         b = 'id="home-btn" type="button">%s</button>' % old
         if b in t: t = one(t, b, 'id="home-btn" type="button">%s</button>' % new)
+        h = '<h1>%s</h1>' % old                    # ホームの大見出しも、同じ切れ目で折り返す（2026-12-13。題名に「古典」が入って、語の途中で折れるようになったため）
+        if h in t: t = one(t, h, '<h1>%s</h1>' % new)
     k = t.index('<script>\n(function(){\nvar D=JSON.parse')
     t = t[:k] + '<script>\n' + js + '</script>\n' + t[k:]
     return t
