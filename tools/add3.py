@@ -761,6 +761,34 @@ def nta_s(t):
     print('s nta', n1[0], n2[0])
     return head + rest
 
+# 7A-9（2026-12-12 適用）：ボハイラ方言のカナ。人称形の語幹を単独で挙げるとき（後ろに ⸗ が続く）も、強勢のある ⲏ・ⲱ は長く書く（ⲣⲱ⸗ ロー、ϫⲱ⸗ ゴー、ϧⲏⲧ⸗ へート）。
+#   語尾の付いた形（ⲣⲱ⸗ϥ ローフ、ϧⲏⲧ⸗ϥ へートフ）と同じ読みになる。値は、長音符を入れる位置（カナの何文字目の後ろか。小さい字と ・ も数える）。ⲱ̀ⲟⲩⲛⲓⲁⲧ⸗ は強勢の位置が違うので入れない。
+STEM_LONG = {'ϧⲁϫⲱ': 2, 'ϧⲏⲧ': 1, 'ϩⲑⲏ': 2, 'ϩⲓϫⲱ': 2, 'ϩⲓⲱⲧ': 2, 'ϩⲱ': 1, 'ϫⲱ': 1, 'ⲉ̀ϫⲱ': 2, 'ⲉⲑⲃⲏⲧ': 4, 'ⲑⲱ': 1,
+             'ⲙⲉⲛⲉⲛⲥⲱ': 4, 'ⲙⲏⲓ': 1, 'ⲛ̀ϧⲏⲧ': 3, 'ⲛ̀ⲥⲱ': 3, 'ⲛⲁϣⲱ': 3, 'ⲛⲉⲥⲱ': 2, 'ⲟⲩⲃⲏ': 3, 'ⲟⲩⲧⲱ': 2, 'ⲡⲱ': 1, 'ⲣⲱ': 1,
+             'ⲥ̀ϧⲏⲧ': 3, 'ⲥⲉⲗⲥⲱⲗ': 3, 'ⲥⲟⲩⲱⲛ': 3, 'ⲧⲏⲓ': 1, 'ⲧⲏⲣ': 1, 'ⲧⲱⲛ': 1, 'ⲫⲱ': 2}
+def stem_long_b(t):
+    i = t.find('<script id="data"'); head, rest = (t[:i], t[i:]) if i >= 0 else (t, '')
+    U = re.compile(r'(<span class="rk">)((?:[^<]|<i class="kc">|</i>)*)(</span></span><span class="rw">)([^<]*)(</span>(?:</span>)*⸗)')
+    n = [0]
+    def rep(m):
+        rw = m.group(4); k = STEM_LONG.get(rw)
+        if k is None: return m.group(0)
+        rk = m.group(2); plain = re.sub(r'<[^>]+>', '', rk)
+        if plain[k:k + 1] == 'ー': return m.group(0)
+        out = ''; cnt = 0; j = 0
+        while j < len(rk):
+            if rk[j] == '<':
+                e = rk.index('>', j) + 1; out += rk[j:e]; j = e; continue
+            out += rk[j]; cnt += 1; j += 1
+            if cnt == k:
+                while rk.startswith('</i>', j): out += '</i>'; j += 4
+                out += 'ー'
+        n[0] += 1
+        return m.group(1) + out + m.group(3) + rw + m.group(5)
+    head = U.sub(rep, head)
+    print('b stem-long', n[0])
+    return head + rest
+
 def apply(t, d, s, b):
     t = shared(t, d, s, b)
     t = sahidic(t, s, b) if d == 's' else bohairic(t, s, b)
@@ -768,6 +796,7 @@ def apply(t, d, s, b):
     t = r1212_s(t, s, b) if d == 's' else r1212_b(t, s, b)
     if d == 's': t = nta_s(conj_s(t))
     t = re_nosep(t, d)
+    if d == 'b': t = stem_long_b(t)
     t = accent_s(t, s, b) if d == 's' else accent_b(t, s, b)
     import add4                                         # 2026-12-12：コラム「当時の発音と、いまの読み方」と、方言の呼び方（古典サイード方言・教会ボハイラ方言）
     t = add4.column(t, d, s, b); t = add4.naming(t, d)
