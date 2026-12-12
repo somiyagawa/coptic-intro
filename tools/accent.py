@@ -87,7 +87,7 @@ def kata(c):
 def strip_marks(w):
     return ''.join(c for c in unicodedata.normalize('NFD', w) if not unicodedata.combining(c))
 
-def nuclei(w, d='s'):
+def nuclei(w, d='s', eta=None):
     """綴りを前から読み、音節の核（母音字、ⲟⲩ・ⲉⲓ、上線やジンキムの付いた字、ϯ の ⲓ）を並べる。
     (段, 字の位置, 種類) の並び。種類は ⲏ ⲟ ⲱ ⲁ ⲉ ⲓ u（ⲟⲩ）、g（母音の後の ⲩ・ⲓ、母音の前の ⲟⲩ・ⲉⲓ などのわたり音）、s（上線・ジンキム）"""
     w = unicodedata.normalize('NFD', w); out = []; i = 0; n = len(w)
@@ -105,9 +105,15 @@ def nuclei(w, d='s'):
             while comb(k): k += 1
             out.append(('i', i, 'ⲓ')); i = k; continue
         if c in VOW:
-            cls = {'ⲁ': 'a', 'ⲉ': 'e', 'ⲏ': 'e', 'ⲓ': 'i', 'ⲟ': 'o', 'ⲱ': 'o'}[c]
+            # ⲏ の段：教会ボハイラ方言のカナは ⲏ を「イー」と書く（2026-12-13）。eta で段を指定できる（'e' か 'i'。指定が無ければ方言で決める）
+            ecls = eta or ('i' if d == 'b' else 'e')
+            cls = {'ⲁ': 'a', 'ⲉ': 'e', 'ⲏ': ecls, 'ⲓ': 'i', 'ⲟ': 'o', 'ⲱ': 'o'}[c]
             prev = out[-1] if out else None
             glide = c == 'ⲓ' and prev is not None and prev[1] == i - 1 and prev[2] in 'ⲁⲉⲏⲟⲱ'      # ⲁⲓ・ⲟⲓ の ⲓ
+            if ecls == 'i' and glide and prev[2] == 'ⲏ': i = j; continue                       # ⲏⲓ は「イー」一つ（ⲓ は拍を作らない）
+            if ecls == 'i' and c == 'ⲏ' and prev is not None and prev[2] == 'ⲓ' and prev[1] == i - 1 and (len(out) < 2 or out[-2][1] != prev[1] - 1 or out[-2][2] == 's'):
+                kc = [x for x in w[:prev[1]] if not unicodedata.combining(x)]
+                if not kc or kc[-1] in VOW: out.pop()                                        # 語頭か母音の後の ⲓⲏ も「イー」一つ（ⲓⲏⲥⲟⲩⲥ イースース）
             out.append((cls, i, 'g' if glide else c))
         elif c == 'ⲩ':
             out.append(('u', i, 'g'))
@@ -180,7 +186,7 @@ def morae(tok):
         c = tok[i]
         if len(c) == 1 and kata(c) in KCLS and kata(c) not in SMALL:
             j = i + 1; cls = KCLS[kata(c)]
-            while j < len(tok) and len(tok[j]) == 1 and tok[j] in SMALL: cls = KCLS[tok[j]]; j += 1
+            while j < len(tok) and len(tok[j]) == 1 and kata(tok[j]) in SMALL: cls = KCLS[kata(tok[j])]; j += 1      # ひらがなの小さい字も（すぃ）
             out.append((cls, i, j)); i = j
         else: i += 1
     return out
@@ -260,10 +266,13 @@ def mark(t, d, stats=None):
         if lex is not None:
             k, why = stressed(lex, d)
         if k is not None:
-            ns = nuclei(w0, d); ln = nuclei(lex, d); target = ln[k][1] + off
-            idx = [i for i, x in enumerate(ns) if x[1] == target]
             tok = tokens(rk); mo = morae(tok)
-            al = align([x[0] for x in ns], [x[0] for x in mo]) if idx else None
+            for ecls in (None, 'e' if d == 'b' else 'i'):          # ⲏ の段：まずページの方言の読み方で。対応が取れなければ、もう一方の方言の語とみて、その読み方で
+                ns = nuclei(w0, d, ecls); ln = nuclei(lex, d, ecls); target = ln[k][1] + off if k < len(ln) else -1
+                idx = [i for i, x in enumerate(ns) if x[1] == target]
+                al = align([x[0] for x in ns], [x[0] for x in mo]) if idx else None
+                if al and al[idx[0]] is not None: break
+                if 'ⲏ' not in w0: break
             if al and al[idx[0]] is not None:
                 _, i0, i1 = mo[al[idx[0]]]
                 rk2 = ''.join(tok[:i0]) + '<b class="ac">' + ''.join(tok[i0:i1]) + '</b>' + ''.join(tok[i1:])

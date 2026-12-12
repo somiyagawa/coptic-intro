@@ -151,11 +151,13 @@ class Ruby:
         show = chunk.replace('|', '')
         if chunk in OVERRIDE[self.d]:
             lat = LAT_OVERRIDE[self.d].get(chunk) or latin(chunk, self.d); k = OVERRIDE[self.d][chunk]
+            if self.d == 'b': k = eta_b(chunk, k)
             if self.d == 'b' and self.home == 's': k = k.translate(KATA)
             k = kc(k)
         elif self.known(show) and ('|' not in chunk or '・' in self.lex[show][1]): lat, k = self.lex[show]
         else:
             lat = latin(chunk, self.d); k = kana(chunk, self.d)
+            if self.d == 'b': k = eta_b(chunk, k)
             if self.d == 'b' and self.home == 's': k = k.translate(KATA)
             self.made[chunk] = (lat, k); k = kc(k)
         return ('<span class="rb"><span class="rt" aria-hidden="true"><span class="rl">%s</span><span class="rk">%s</span></span>'
@@ -172,5 +174,11 @@ class Ruby:
                 else: parts.append(self.unit(ch))
             words.append(''.join(parts))
         return '<span class="copt" lang="cop">' + ' '.join(words) + '</span>'
+
+def eta_b(chunk, k):
+    """教会ボハイラ方言の読み：ⲏ は「イー」（2026-12-13、宮川さんの指示）。kana() と OVERRIDE はエ段で作るので、ここでイ段に直す（tools/kana_b.py）。
+    OVERRIDE にイ段で書いてあれば、そのまま通る"""
+    import kana_b
+    return kana_b.eta(chunk, k)[0]
 
 def kc(s): return re.sub(r'\[([^\]]*)\]', r'<i class="kc">\1</i>', s)

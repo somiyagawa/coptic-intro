@@ -944,6 +944,7 @@ def stem_long_b(t):
         rw = m.group(4); k = STEM_LONG.get(rw)
         if k is None: return m.group(0)
         rk = m.group(2); plain = re.sub(r'<[^>]+>', '', rk)
+        while plain[k:k + 1] in tuple('ァィゥェォャュョぁぃぅぇぉ'): k += 1      # 2026-12-13：ⲏ を「イー」と書くようになり、一拍が二字になる語がある（ⲧⲏⲣ⸗ ティ、ϩⲑⲏ⸗ すぃ）。小さい字の後ろに入れる
         if plain[k:k + 1] == 'ー': return m.group(0)
         out = ''; cnt = 0; j = 0
         while j < len(rk):

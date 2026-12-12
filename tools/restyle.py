@@ -12,7 +12,8 @@ src/base/ ははじめ、コミット 2003160 のページと同じものだっ�
 import re, json, sys, os
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import kana_s, ang, add2
+import kana_s, kana_b, rb, ang, add2
+import unicodedata
 
 UNIT = re.compile(r'(<span class="rt" aria-hidden="true"><span class="rl">.*?</span><span class="rk">)(.*?)(</span></span><span class="rw">)(.*?)(</span></span>)', re.S)
 
@@ -23,6 +24,16 @@ def one(t, a, b, n=1):
 def word_of(rw):
     m = re.search(r'<span class="w0">(.*?)</span>', rw)
     return re.sub(r'<[^>]+>', '', m.group(1) if m else rw)
+
+HEAD = re.compile(r'(<span class="rt" aria-hidden="true"><span class="rl">)([^<]*)(</span><span class="rk">)(.*?)(</span></span><span class="rw">)', re.S)
+def word_at(t, e):
+    """読みの頭（HEAD）のすぐ後ろ（位置 e）にある語。練習の解答では、読みの一単位の中に、もう一組の読み（語全体と、区切った形）が入れ子になっている
+    （外側の読みが画面に出る）。UNIT はその形を一単位として取れないので、ⲏ の読み替えには HEAD と word_at を使う"""
+    if t.startswith('<span class="w0">', e): e += 17
+    if t.startswith('<span class="copt"', e):
+        m = HEAD.search(t, e, e + 900)
+        return word_at(t, m.end()) if m else ''
+    return re.sub(r'<[^>]+>', '', t[e:t.find('</span>', e)])
 
 RK = re.compile(r'(<span class="rk">)(.*?)(</span></span><span class="rw">)', re.S)
 COPT = re.compile('[\u2c80-\u2cff\u03e2-\u03ef][\u2c80-\u2cff\u03e2-\u03ef\u0300-\u036f\ufe24-\ufe26⸗]*')
@@ -107,15 +118,156 @@ def kana_sahidic(t):
             '後者を採ります。この教材のカタカナは、どちらの説でも読めるように、二つ目の母音字もそのまま書きます（' + C('ⲙⲁⲁⲩ') + ' マアウ、' + C('ϣⲟⲟⲡ') + ' ショオプ）。')
     return t, stat
 
-def kana_bohairic(t):
-    """ボハイラ方言版に引用されているサイード方言の語形を、サイード方言版の読みにそろえる。"""
-    fixes = {('ⲗⲁⲁⲩ', 'ラア<i class="kc">ヴ</i>'): 'ラアウ', ('ⲧⲁⲁ⸗ⲩ', 'タア<i class="kc">ヴ</i>'): 'タアウ', ('ⲏⲏ', 'エエー'): 'エーエ'}
-    n = [0]
+TAGS = re.compile(r'<[^>]+>')
+BLOCK = re.compile(r'</?(?:li|p|td|th|tr|div|h[1-6]|blockquote|ul|ol|table)\b[^>]*>')
+def plain_before(t, pos, n=46):
+    """その位置の前にある地の文（読み・グロス・区切った形とタグを除く）の終わりの n 字。段落・箇条・表の欄の境は改行にする"""
+    x = t[max(0, pos - 9000):pos]
+    x = re.sub(r'<span class="rt" aria-hidden="true">.{0,300}?</span></span>', '', x, flags=re.S)
+    x = re.sub(r'<span class="(?:gl|gp|w1)">.{0,300}?</span>', '', x, flags=re.S)
+    x = BLOCK.sub('\n', x)
+    return TAGS.sub('', x)[-n:]
+def column_header(t, pos):
+    """その位置が表の中なら、その欄の見出し"""
+    a = t.rfind('<table', 0, pos); e = t.rfind('</table>', 0, pos)
+    if a < 0 or e > a: return ''
+    tr = t.rfind('<tr', a, pos); col = len(re.findall(r'<t[dh][ >]', t[tr:pos])) - 1
+    he = t.find('</thead>', a)
+    hs = re.findall(r'<th[^>]*>(.*?)</th>', t[a:he], flags=re.S) if he > 0 else []
+    return TAGS.sub('', hs[col]) if 0 <= col < len(hs) else ''
+def dialect_of(t, pos, w, home):
+    """読みの一単位（位置 pos、語 w）が、どちらの方言の語か。home はページの方言。
+    上線があればサイード方言、ジンキムか ϧ があればボハイラ方言。無ければ、表の欄の見出し、すぐ前の地の文の「サイード」「ボハイラ」で決める。
+    どれも無ければ、ページの方言（2026-12-13。ⲏ のカナを方言で書き分けるために作った。見分けた語の一覧は、作り直しのときに ETA_SHOW=1 で出る）"""
+    nf = unicodedata.normalize('NFD', w)
+    if '\u0304' in nf: return 's'
+    if '\u0300' in nf or 'ϧ' in w: return 'b'
+    h = column_header(t, pos)
+    if 'サイード' in h and 'ボハイラ' not in h: return 's'
+    if 'ボハイラ' in h and 'サイード' not in h: return 'b'
+    ctx = plain_before(t, pos, 150); ctx = ctx[max(ctx.rfind('。'), ctx.rfind('\n'), 0):]
+    m = None
+    for m in re.finditer(r'(サイード|ボハイラ)方言(?:の[^、。]{0,12})?を(?:サイード|ボハイラ)方言に', ctx): pass
+    if m and not re.search('サイード|ボハイラ', ctx[m.end():]): return 's' if m.group(1) == 'サイード' else 'b'      # 「ボハイラ方言の語をサイード方言に直せ：…」
+    i, j = ctx.rfind('サイード'), ctx.rfind('ボハイラ')
+    if i > j: return 's'
+    if j > i: return 'b'
+    return home
+
+def eta_audit(t, home):
+    """ⲏ のある語のうち、方言の見分けに迷いうるもの（もう一方の方言の語と見たもの、前後にもう一方の方言の名があるもの）を並べる（ETA_SHOW=2）"""
+    a = t.find('<script id="data"'); oth = 'サイード' if home == 'b' else 'ボハイラ'
+    for m in HEAD.finditer(t):
+        if m.start() > a: break
+        w = word_at(t, m.end())
+        if 'ⲏ' not in w: continue
+        d = dialect_of(t, m.start(), w, home); h = column_header(t, m.start()); ctx = plain_before(t, m.start(), 150)
+        ctx = ctx[max(ctx.rfind('。'), ctx.rfind('\n'), 0):]
+        if d != home or oth in ctx or oth in h:
+            k = t.rfind('<section class="view', 0, m.start()); sid = re.search(r'id="([^"]+)"', t[k:k + 90]).group(1)
+            print('   %s %-5s %s %s ｜%s｜ %s' % (d, sid, w, TAGS.sub('', m.group(4)), h, ctx[-70:].strip()))
+
+def eta_data(t, st):
+    """語彙データ（単語カードとクイズ）の読み"""
+    m = re.search(r'(<script id="data" type="application/json">)(.*?)(</script>)', t, re.S)
+    D = json.loads(m.group(2))
+    def fix(item):
+        if 'ⲏ' in item.get('h', '') and '　' in item.get('m', ''):
+            lat, kana = item['m'].split('　', 1); k2, s = kana_b.eta(item['h'], kana); st[s] = st.get(s, 0) + 1
+            if k2 != kana: item['m'] = lat + '　' + k2; st['data'] = st.get('data', 0) + 1
+    for it in D['deck']: fix(it)
+    for me in D['meta']:
+        for it in me.get('quiz', []): fix(it)
+    return t[:m.start(2)] + json.dumps(D, ensure_ascii=False) + t[m.end(2):]
+
+def eta_text(t):
+    """ⲏ を「イー」と書くことにした（2026-12-13）のに合わせて、ボハイラ方言版の説明文を書き換える。読みの単位の中は、もう変えてある"""
+    U = r'.{0,420}?</span></span></span>'                                # 読みの付いた一語
+    C = add2.C
+    def sub1(pat, rep, t):
+        t, k = re.subn(pat, rep, t, flags=re.S); assert k == 1, (k, pat[:50]); return t
+    # 第1課 A：字の表
+    t = one(t, '<td>教会発音では「エー」。「イー」に近く発音されることもある</td>', '<td>教会の読み方では「イー」。古典サイード方言の授業では「エー」</td>')
+    # 第1課 B：ⲏ の読み方
+    t = sub1(r'( の読み方</strong>：' + U + r') は「エー」と読みます（(' + U + r') シェーリ、(' + U + r') ヘート）。ただし、教会では現代ギリシア語の η にならって「イー」に近く発音されることもあり（シーリ、ヒート）、朗唱者や地域によって揺れます。本書のカタカナは「エー」で統一します。</li>',
+             lambda m: (m.group(1) + ' は「イー」と読みます（' + m.group(2) + ' シーリ、' + m.group(3) + ' ヒート）。1850年代の改革で、現代ギリシア語の η の読み方に合わせて定まった音です（Peust §5.5.6）。'
+                        '古典サイード方言を大学の授業で読むときは、同じ字を「エー」と読みます（シェーリ、ヘート）。本書のカタカナは「イー」で統一します。転写（ラテン文字）は、文字に即して ê と書きます。'
+                        + C('ⲏⲓ') + ' は、二つをまとめて「イー」と書きます（' + C('ⲛⲏⲓ') + ' ニー、' + C('ⲡⲓ-ⲏⲓ') + ' ピ・イー）。語頭や母音の後の ' + C('ⲓⲏ') + ' も同じです（' + C('ⲓⲏⲥⲟⲩⲥ') + ' イースース）。</li>'), t)
+    # 第1課 B：カタカナの書き方
+    t = sub1(r'(長音符を付けるのは、強勢のある ' + U + r')（エー）、(' + U + r'（オー）、' + U + r'（ウー）だけです（' + U + r') シェーリ、',
+             lambda m: m.group(1) + '（イー）、' + m.group(2) + ' シーリ、', t)
+    # 第1課 C：三つの発音の表
+    t = one(t, '<td>ē（エー）。ī（イー）に近く発音されることもある</td>', '<td>ī（イー）</td>')
+    t = one(t, '<td>shēri シェーリ（shīri シーリに近いことも）</td>', '<td>shīri シーリ</td>')
+    # 文法22：ボハイラ方言の綴りは ⲇⲓⲕⲉⲟⲥⲩⲛⲏ、ϩⲓⲣⲏⲛⲏ（新約 5 節・83 節、典礼書 52 行・612 行。ⲇⲓⲕⲁⲓⲟⲥⲩⲛⲏ・ⲉⲓⲣⲏⲛⲏ は、どちらにも無い。2026-12-13）
+    unit = lambda lat, kana, w: ('<span class="copt" lang="cop"><span class="rb"><span class="rt" aria-hidden="true"><span class="rl">%s</span><span class="rk">%s</span></span>'
+                                 '<span class="rw">%s</span></span></span>' % (lat, kana, w))
+    t = sub1(r'(抽象的な概念（)<span class="copt" lang="cop"><span class="rb"><span class="rt" aria-hidden="true"><span class="rl">dikaiosunê</span>' + U
+             + r'、<span class="copt" lang="cop"><span class="rb"><span class="rt" aria-hidden="true"><span class="rl">eirênê</span>' + U + '、',
+             lambda m: m.group(1) + unit('dikeosunê', 'ディケオスィニ', 'ⲇⲓⲕⲉⲟⲥⲩⲛⲏ') + '、' + unit('hirênê', 'ヒリーニ', 'ϩⲓⲣⲏⲛⲏ') + '、', t)
+    return t
+
+def kana_bohairic(t, spage=None):
+    """1. ボハイラ方言版に引用されているサイード方言の語形を、サイード方言版の読みにそろえる。
+    2. ⲏ を「イー」と書く（教会ボハイラ方言の読み。2026-12-13、宮川さんの指示。tools/kana_b.py）。引用されているサイード方言の語は「エー」のまま。"""
+    fixes = {('ⲗⲁⲁⲩ', 'ラア<i class="kc">ヴ</i>'): 'ラアウ', ('ⲡⲏⲓ', 'ペーイ'): 'プ・エーイ', ('ⲧⲁⲁ⸗ⲩ', 'タア<i class="kc">ヴ</i>'): 'タアウ', ('ⲏⲏ', 'エエー'): 'エーエ'}
+    n = [0]; st = {}; other = []
     def f(m):
         key = (word_of(m.group(4)), m.group(2))
         if key in fixes: n[0] += 1; return m.group(1) + fixes[key] + m.group(3) + m.group(4) + m.group(5)
         return m.group(0)
-    return UNIT.sub(f, t), n[0]
+    t = UNIT.sub(f, t)
+    a = t.find('<script id="data"')
+    slex = {}                                                            # サイード方言版の読み（kana_sahidic を通した後のもの）
+    if spage:
+        ks = spage.find('<script id="data"')
+        for m in HEAD.finditer(spage):
+            if m.start() > ks: break
+            w = word_at(spage, m.end())
+            if 'ⲏ' in w and w not in slex and dialect_of(spage, m.start(), w, 's') == 's': slex[w] = (m.group(2), m.group(4))
+    def g(m):
+        if m.start() > a: return m.group(0)
+        w = word_at(t, m.end())
+        if 'ⲏ' not in w: return m.group(0)
+        if dialect_of(t, m.start(), w, 'b') == 's':
+            other.append(w); w = w if w in slex else (w + '†' if w + '†' in slex else w.replace('†', ''))
+            if w in slex and slex[w] != (m.group(2), m.group(4)):          # 引用されているサイード方言の語は、サイード方言版の読みで
+                st['sahidic-reading'] = st.get('sahidic-reading', 0) + 1
+                return m.group(1) + slex[w][0] + m.group(3) + slex[w][1] + m.group(5)
+            return m.group(0)
+        k2, s = kana_b.eta(w, m.group(4)); st[s] = st.get(s, 0) + 1
+        if s == 'nomatch': st.setdefault('_bad', []).append((w, TAGS.sub('', m.group(4))))
+        return m.group(1) + m.group(2) + m.group(3) + k2 + m.group(5)
+    if os.environ.get('ETA_SHOW') == '2': eta_audit(t, 'b')
+    t = HEAD.sub(g, t)
+    t = eta_data(t, st)
+    t = eta_text(t)
+    st['sahidic-words'] = len(other)
+    if os.environ.get('ETA_SHOW'): print('  ボハイラ方言版の中のサイード方言の語（ⲏ はエーのまま）:', ' '.join(sorted(set(other))))
+    return t, n[0], st
+
+def eta_sahidic(t, bpage):
+    """サイード方言版の中のボハイラ方言の語（ⲏ を含むもの）の読みを、教会の読み方にする（2026-12-13）。
+    もとの本文では、こうした語にも大学の授業の読み方が付いていた（ⲫⲏ プヘー、ⲑⲏⲛⲟⲩ トヘーヌー）。add2.py 以降で足した語は、はじめから教会の読み方（b(…)）なので、
+    それにそろえる：ボハイラ方言版に同じ語形があればその読み、無ければ規則（tools/rb.py）で作り、ⲏ を「イー」にする。カナは、サイード方言版ではカタカナだけで書く。"""
+    lex = {}
+    for m in HEAD.finditer(bpage):
+        w = word_at(bpage, m.end())
+        if w not in lex: lex[w] = (m.group(2), m.group(4))
+    st = {}; done = []
+    a = t.find('<script id="data"')
+    def f(m):
+        if m.start() > a: return m.group(0)
+        w = word_at(t, m.end())
+        if 'ⲏ' not in w or dialect_of(t, m.start(), w, 's') != 'b': return m.group(0)
+        if w in lex: lat, k = lex[w]
+        else: lat, k = rb.latin(w, 'b'), rb.kc(rb.kana(w, 'b'))
+        k, s = kana_b.eta(w, k); k = k.translate(rb.KATA); st[s] = st.get(s, 0) + 1; done.append('%s=%s' % (w, TAGS.sub('', k)))
+        return m.group(1) + lat + m.group(3) + k + m.group(5)
+    if os.environ.get('ETA_SHOW') == '2': eta_audit(t, 's')
+    t = HEAD.sub(f, t)
+    if os.environ.get('ETA_SHOW'): print('  サイード方言版の中のボハイラ方言の語（教会の読み方にした）:', ' '.join(done))
+    return t, st
 
 GLOSS_OLD = '<select id="st-gloss"><option value="all">例文と講読本文</option><option value="text">講読本文のみ</option><option value="off">なし</option></select></div>'
 GLOSS_NEW = ('<select id="st-gloss"><option value="all">例文と講読本文</option><option value="every">説明文や表の中にも</option><option value="text">講読本文のみ</option><option value="off">並べない</option></select></div>\n'
@@ -211,8 +363,10 @@ def main(base, out):
         t = open(os.path.join(base, name + '.html'), encoding='utf-8').read()
         if name == 'sahidic':
             t, st = kana_sahidic(t); print(name, 'kana units', st['units'], 'changed', st['changed'], 'data', st['data'], 'problems', st['problems'])
+            t, st = eta_sahidic(t, open(os.path.join(base, 'bohairic.html'), encoding='utf-8').read()); print(name, 'bohairic words with ⲏ', st)
         else:
-            t, n = kana_bohairic(t); print(name, 'kana fixes', n)
+            spage, _ = kana_sahidic(open(os.path.join(base, 'sahidic.html'), encoding='utf-8').read())
+            t, n, st = kana_bohairic(t, spage); print(name, 'kana fixes', n, ' ⲏ → イー', {k: v for k, v in st.items() if k != '_bad'}, st.get('_bad', ''))
             # 一語の ⲟⲩⲇⲉ が ⲟⲩ-ⲇⲉ と区切られていた／名詞の ϯ-ⲥ̀ⲃⲱ「知恵」が「与える-教え」と分析されていた
             t = regloss(t, 'ⲟⲩⲇⲉ', 'ⲟⲩ-ⲇⲉ', 'ⲟⲩⲇⲉ', '〜もない', nodot=True, count=3)
             t = regloss(t, 'ϯⲥ̀ⲃⲱ', 'ϯ-ⲥ̀ⲃⲱ', 'ϯ-ⲥ̀ⲃⲱ', '<i class="sc">def</i>.<i class="sc">f</i>-教え', 'その-教え', after='</span>「知恵」', count=1)
