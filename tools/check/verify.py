@@ -16,7 +16,8 @@ def norm(x):
     x = ''.join(c for c in x if not unicodedata.combining(c))
     return re.sub(r'[\s\-|⸗.,·:;⳿\'’`†…]+', '', x).lower().replace('ⲑ', 'ⲧϩ')
 def load(n):
-    return [(r[0], r[1], r[2], norm(' '.join(g for g, _ in r[3]))) for r in pickle.load(open(os.path.join(DIR, n + '.pkl'), 'rb'))]
+    # 正規化した本文と原綴りの本文をつないで比べる（どちらかに在ればよい。原綴りは新約の二つの索引にだけある）
+    return [(r[0], r[1], r[2], norm(' '.join(g for g, _ in r[3])) + ' ' + norm(r[5] if len(r) > 5 and r[5] else '')) for r in pickle.load(open(os.path.join(DIR, n + '.pkl'), 'rb'))]
 dial = {'snt': 's', 'sot': 's', 'allS': 's', 'bnt': 'b'}
 corp = {n: load(n) for n in dial}
 tot = 0; miss = []

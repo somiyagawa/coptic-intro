@@ -4,8 +4,9 @@
 #   取ってくるもの:
 #     Coptic SCRIPTORIUM corpora  https://github.com/CopticScriptorium/corpora
 #     KELLIA Comprehensive Coptic Lexicon  https://github.com/KELLIA/dictionary
+#     教会の典礼書（聖ビショイ教会の対訳 PDF 六冊。tools/check/lit.py の冒頭を見る）
 #   できるもの（置き場所の下）:
-#     snt.pkl   サイード方言 新約（sahidica.nt）      bnt.pkl  ボハイラ方言 新約（bohairic.nt）
+#     snt.pkl   サイード方言 新約（sahidica.nt）      bnt.pkl  ボハイラ方言 新約（bohairic.nt）   どちらも、原綴りの本文と正規化した本文の両方を持つ
 #     sot.pkl   サイード方言 旧約（sahidic.ot）       allS.pkl 上の三つ以外の文書（文ごと。ボハイラ方言の文書は除く）
 #     dictionary/xml/Comprehensive_Coptic_Lexicon-*.xml   辞書
 set -e
@@ -30,4 +31,6 @@ for c in "$C"/*/; do
 done
 rm -rf "$D/_x"
 python3 "$HERE/tt_sent_index.py" "$D/allS.pkl" "$D/allS/*.tt"
+# 教会の典礼書（ボハイラ方言の「教会の形」を確かめるのに使う。取れなくても先へ進む）
+COPTIC_CORPORA="$D" python3 "$HERE/lit.py" get || echo "典礼書は取れませんでした（lit.py は使えません。pdftotext が無いときは apt-get install poppler-utils）"
 echo "資料の置き場所: $D"
