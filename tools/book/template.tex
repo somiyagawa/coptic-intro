@@ -95,6 +95,10 @@
 % この課の要点
 \newtcolorbox{kpbox}[1]{enhanced jigsaw,breakable,colback=paper,colframe=rule,boxrule=.5pt,arc=2pt,left=8pt,right=8pt,top=5pt,bottom=5pt,before skip=10pt,after skip=10pt,
   borderline west={2pt}{0pt}{accent},title={#1},coltitle=black,colbacktitle=paper,fonttitle=\sffamily\bfseries\large,titlerule=0pt,toptitle=5pt,bottomtitle=0pt}
+% コラム：上に太い線、見出しの頭に「コラム」、終わりに細い線
+\newcommand\colhead[1]{\par\addvspace{20pt}\Needspace{9\baselineskip}\noindent{\color{accent}\rule{\linewidth}{2pt}}\par\nobreak\vskip 5pt
+  \noindent{\sffamily\bfseries\small\color{accent}コラム}\quad{\sffamily\bfseries\large #1}\par\nobreak\vskip 3pt}
+\newcommand\colend{\par\vskip 5pt\noindent{\color{rule}\rule{\linewidth}{.6pt}}\par\addvspace{14pt}}
 % 練習
 \newtcolorbox{exbox}[1]{enhanced jigsaw,breakable,colback=paper,colframe=rule,boxrule=.5pt,arc=2pt,left=6pt,right=6pt,top=10pt,bottom=4pt,before skip=9pt,after skip=7pt,title={#1},
   attach boxed title to top left={xshift=6pt,yshift=-\tcboxedtitleheight/2},boxed title style={colback=accent,colframe=accent,arc=1pt,boxrule=0pt,left=3pt,right=3pt,top=1pt,bottom=1pt},fonttitle=\sffamily\bfseries\scriptsize}

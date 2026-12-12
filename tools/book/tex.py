@@ -348,7 +348,8 @@ def table(tb, ctx, avail=LW, long=True):
     def cctx(j, td, fs):
         prose = has(td, 'lh')
         return Ctx('prose' if prose else 'cell', fs, kana_only=(hastr and j == 0))
-    for cmd, fs in SIZES:
+    fixed = has(tb, 'col-t') and ncol == 4            # コラムの対照表：欄の幅を決めた割合で組む（文章の欄が細くなりすぎないように）
+    for cmd, fs in (SIZES[1:2] if fixed else SIZES):
         sep = 8.0
         nat = [0.0] * ncol; mn = [0.0] * ncol
         for tr in head + body:
@@ -359,6 +360,7 @@ def table(tb, ctx, avail=LW, long=True):
                 nat[j] = max(nat[j], a)
                 mn[j] = max(mn[j], a if (has(td, 'nw') or td.name == 'th') else min(a, max(b, fs * 4.2)))
         room = avail - sep * (ncol - 1)
+        if fixed: wid = [f * room for f in (0.15, 0.39, 0.23, 0.23)]; break
         if sum(nat) <= room:
             wid = list(nat)
             # 余りは広い列に少し配る（詰まりすぎないように）
@@ -561,19 +563,25 @@ def blocks(nodes, ctx):
                 out.append(nxt); skip = nx
         elif nm == 'p':
             if 'refp' in k: out.append('\\refp{%s}\n' % inline(e, ctx))
+            elif 'col-sub' in k: out.append('{\\sffamily\\bfseries %s}\\par\\vskip 5pt\n' % inline(e, ctx))
             elif 'trp' in k: out.append('\\vtr{%s}\n' % inline(e, ctx))
             elif set(k) & {'q-meta', 'sub', 'q-ask', 'q-fb'}: continue
             else: out.append(para(e, ctx))
         elif nm in ('ul', 'ol'): out.append(li_items(e, ctx))
-        elif nm == 'table': out.append(table(e, ctx, long=not ctx.group))
+        elif nm == 'table': out.append(table(e, ctx, avail=getattr(ctx, 'avail', LW), long=not ctx.group))
         elif nm == 'blockquote': out.append(reading(e, ctx))
         elif nm == 'div':
             if 'tbl' in k:
-                for tb in e.find_all('table', recursive=False): out.append(table(tb, ctx, long=not ctx.group))
+                for tb in e.find_all('table', recursive=False): out.append(table(tb, ctx, avail=getattr(ctx, 'avail', LW), long=not ctx.group))
             elif 'fig' in k: out.append(figure(e, ctx))
             elif 'ex' in k: out.append(exercise(e, ctx))
             elif set(k) & {'panel', 'ans', 'vbar', 'filters', 'opts'}: continue
             elif 'step' in k: out.append(step(e, ctx))
+            elif 'column' in k:                      # コラム：上と下に線を引き、見出しの頭に「コラム」と入れる。長い表がページをまたげるように、囲み（tcolorbox）には入れない
+                h = e.find('h3', recursive=False); tag = h.find(class_='col-tag') if h is not None else None
+                if tag is not None: tag.extract()
+                rest = [c for c in e.children if c is not h]
+                out.append('\\colhead{%s}\n%s\\colend\n' % (inline(h, ctx) if h is not None else '', blocks(rest, ctx)))
             else: out.append(blocks(list(e.children), ctx))
         elif nm in ('textarea', 'button', 'script', 'style'): continue
         else:
@@ -593,9 +601,9 @@ def step(st, ctx):
 # ---------------------------------------------------------------- 本の構成
 BOOK = {
  'sahidic': dict(sub='文字から聖書・トマス福音書の講読まで\\quad 全24課', titlebr='基礎コプト語\\\\[2mm]サイード方言文法入門',
-    lead='コプト語の古典的な文語であるサイード方言を、文字から講読まで順に学ぶ入門書です。コプト語には、大学の授業で使われる発音のカタカナとラテン文字転写を付け、例文と講読本文には行間グロスを付けています。'),
+    lead='古典サイード方言（コプト語の古典期の標準的な文語）を、文字から講読まで順に学ぶ入門書です。コプト語には、大学の授業で使われる発音のカタカナとラテン文字転写を付け、例文と講読本文には行間グロスを付けています。'),
  'bohairic': dict(sub='文字から聖書・典礼文の講読まで\\quad 全24課', titlebr='コプト語教会ボハイラ方言入門',
-    lead='コプト正教会の典礼で今も用いられるボハイラ方言を、文字から講読まで順に学ぶ入門書です。コプト語には、教会発音のカタカナとラテン文字転写を付け、例文と講読本文には行間グロスを付けています。'),
+    lead='コプト正教会の典礼で今も用いられる教会ボハイラ方言を、文字から講読まで順に学ぶ入門書です。コプト語には、教会発音のカタカナとラテン文字転写を付け、例文と講読本文には行間グロスを付けています。'),
 }
 SKIP = {'home', 'cards', 'quiz', 'search'}
 

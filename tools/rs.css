@@ -350,3 +350,15 @@ html.pres .vbar{display:none}
 /* 設定の補足 */
 .sethint{font-size:.84rem;color:var(--muted);line-height:1.6;margin:-6px 0 0}
 /* ================= /RS v3 ================= */
+
+/* コラム（2026-12-12）：章の終わりの読み物。囲みにして、見出しの頭に「コラム」の札を付ける */
+.column{margin:40px 0 12px;padding:20px 22px 18px;border:1px solid var(--rule);border-top:5px solid var(--accent);border-radius:8px;background:var(--surface)}
+.lesson-body .column>h3,.lesson-body.sheet .column>h3{margin:0 0 4px;padding:0;border:0;font-size:1.24em;line-height:1.5}
+.column .col-tag{display:inline-block;margin-right:.5em;padding:.08em .7em;border-radius:3px;background:var(--accent);color:var(--on-accent);font-size:.7em;font-weight:700;letter-spacing:.14em;vertical-align:.16em}
+.column .col-sub{margin:0 0 14px;font-weight:700}
+.column>p:last-child{margin-bottom:0;font-size:.92em}
+.column table.col-t{table-layout:fixed;width:100%;min-width:600px}
+.column table.col-t :is(th,td),.column table.col-t td.nw{white-space:normal}
+.column table.col-t :is(th,td){box-sizing:border-box}
+.column table.col-t :is(th,td):nth-child(1){width:17%}.column table.col-t :is(th,td):nth-child(2){width:37%}.column table.col-t :is(th,td):nth-child(3){width:23%}.column table.col-t :is(th,td):nth-child(4){width:23%}
+@media(max-width:560px){.column{padding:16px 14px 14px}}
