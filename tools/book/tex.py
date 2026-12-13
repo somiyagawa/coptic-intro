@@ -336,7 +336,7 @@ def reading(bq, ctx):
     return ''.join(out)
 
 # ---------------------------------------------------------------- 表
-LW = 345.6          # 本文の幅（36字 × 9.6pt）
+LW = 384.0          # 本文の幅（40字 × 9.6pt。template.tex の line_length と合わせる）
 SIZES = [('\\small', 9.0), ('\\footnotesize', 8.0), ('\\scriptsize', 7.0)]
 def table(tb, ctx, avail=LW, long=True):
     table.info = None

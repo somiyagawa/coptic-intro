@@ -1489,6 +1489,20 @@ def g2_b(t, s, b):
     head = head.replace(k0, 'ヌ・エリーウ' + k0[6:]); assert 'ンウェリーウ' not in rest
     return head + rest
 
+def translit_text_b(t):
+    """2026-12-13 の宮川さんの指示（教会ボハイラ方言の転写は ⲃ = v、ⲟⲩ = u）に合わせて、転写の方式を書いた文と、文法1 の転写の例を直す。
+    読みの単位・語彙の表・語彙のデータは tools/translit_b.py が直す"""
+    def intro(x):
+        x = sub1(x, '転写は学術的な方式です：', '転写は学術的な方式に、二つの字だけ教会の読み方を合わせたものです：<span class="copt" lang="cop">ⲃ</span> = v、')
+        return sub1(x, '<span class="rw">ⲟⲩ</span></span></span> = ou、', '<span class="rw">ⲟⲩ</span></span></span> = u、')
+    t = edit(t, 'intro', intro)
+    # 第1課「同じ語を三通りに読む」の表の、教会発音のローマ字の欄も ⲟⲩ を u に（この欄は、もとから ⲃ を v と書く）
+    t = edit(t, 'l1', lambda x: sub1(sub1(x, '<td>efnouti エフヌーティ</td>', '<td>efnuti エフヌーティ</td>'), '<td>ethouav エすワヴ</td>', '<td>ethuav エすワヴ</td>'))
+    def gr1(x):
+        for a, z in (('（ˈnou.ti）', '（ˈnu.ti）'), ('（be.ˈkʰe）', '（ve.ˈkʰe）'), ('（ət.sa.ˈbo）', '（ət.sa.ˈvo）')): x = sub1(x, a, z)
+        return x
+    return edit(t, 'gr1', gr1)
+
 def g2_anon(x, b):
     """文法4 の表の ⲁⲛⲟⲛ（読みの付いた欄）を ⲁ̀ⲛⲟⲛ にする"""
     n = len(re.findall(r'<td><span class="copt" lang="cop"><span class="rb[^>]*>(?:(?!</td>).)*?ⲁⲛⲟⲛ</span></span></span></td>', x, flags=re.S)); assert n == 1, n
@@ -1568,6 +1582,9 @@ def apply(t, d, s, b):
     t = UN.sub(reread, head) + rest
     import xread                                        # もう一方の方言の語の読みを、その方言の版の読みにそろえる（2026-12-13。tools/xread.py）
     xs = {}; t = xread.apply(t, d, xs); t = xread.article_ou(t, d, xs); print(d, 'other-dialect readings', xs)
+    if d == 'b': t = translit_text_b(t)
+    import translit_b                                   # 教会ボハイラ方言の転写：ⲃ は v、ⲟⲩ は u（2026-12-13、宮川さんの指示。tools/translit_b.py）
+    ts = {}; t = translit_b.apply(t, d, ts); print(d, 'bohairic translit b→v ou→u', ts)
     import accent, os                                   # カタカナに強勢の印を付ける（かならず、いちばん最後。tools/accent.py）
     st = {}; t = accent.mark(t, d, st); na = st.pop('_noalign', []); lg = st.pop('_log', [])
     if os.environ.get('AC_LOG'):
