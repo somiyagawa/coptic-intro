@@ -89,8 +89,8 @@
 \RenewBlockHeading{subsection}{2}{font={\sffamily\bfseries\normalsize},before_space=.6\baselineskip,after_space=.2\baselineskip,lines=1,label_format={}}
 
 % ---- 囲み ----
-% 見出しつきの項目：左に細い線（淡い金色）を付け、見出しを一行に立てる（2026-12-13、宮川さん「左の赤い帯がちょっと見にくい」を受けて、太い赤の帯から変えた）
-\newtcolorbox{ptbox}{enhanced jigsaw,breakable,blanker,left=8pt,top=1pt,bottom=1pt,before skip=5pt,after skip=5pt,borderline west={.8pt}{0pt}{rule}}
+% 見出しつきの項目：見出しを一行に立てる。左の帯・線は付けない（2026-12-13、宮川さんの指摘「左の赤い帯がちょっと見にくい」「線がないほうが良い」）
+\newtcolorbox{ptbox}{enhanced jigsaw,breakable,blanker,left=0pt,top=1pt,bottom=1pt,before skip=5pt,after skip=5pt}
 \newcommand\pth[1]{{\sffamily\bfseries #1}\par\nobreak\vskip 1pt}
 % この課の要点
 \newtcolorbox{kpbox}[1]{enhanced jigsaw,breakable,colback=paper,colframe=rule,boxrule=.5pt,arc=2pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=7pt,after skip=7pt,
