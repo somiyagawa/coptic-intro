@@ -14,6 +14,7 @@
 【大事】-v で出る「正規化の層にだけ合う語」は、機械が書き換えた形に引用が合っていて、原綴りの本文とは違うことを示す。
 ボハイラ方言版では、これは誤りである（2026-12-13 に五か所見つけて直した：ⲙ̀ⲡⲁⲧ⸗ϥ-、ϧⲉⲛ-ⲧ̀ⲙⲏϯ、ⲟⲩⲇⲁⲓⲙⲱⲛ）。0 行であること。
 サイード方言版では、標準の形にそろえて引いた語（ϯⲟⲩ、ⲟⲩⲟⲉⲓⲛ など）がここに出る。課の「文法の詳説」の冒頭に断りがある。
+ボハイラ方言版の「キリスト」は、宮川さんの決定（2026-12-13）で、章節つきの引用でも教会の本の形 ⲡⲓⲭ̀ⲣⲓⲥⲧⲟⲥ と書く。本文が ⲡⲭⲣⲓⲥⲧⲟⲥ なら合うとみなす。
 """
 import re, sys, os, pickle, unicodedata
 DIR = os.environ.get('COPTIC_CORPORA') or os.path.expanduser('~/.cache/coptic-intro')
@@ -58,6 +59,8 @@ def check(f, sids, verbose=False):
             if r is None: print('%s %s  その節が索引に無い' % (sid, m.group(0))); bad += 1; continue
             rt = ' '.join(g for g, _ in r[3]); ot = r[5] if len(r) > 5 and r[5] else rt; nv, no = norm(rt), norm(ot)
             long = [w for w in ws if len(norm(w)) > 2 and not w.endswith('-')]
+            # 2026-12-13（宮川さんの答え）：ボハイラ方言版の「キリスト」は、章節つきの引用でも教会の本の形 ⲡⲓⲭ̀ⲣⲓⲥⲧⲟⲥ で書く（校訂本文は ⲡⲭⲣⲓⲥⲧⲟⲥ）。本文に ⲡⲭⲣⲓⲥⲧⲟⲥ が在れば、合うとみなす
+            if d == 'b' and norm('ⲡⲭⲣⲓⲥⲧⲟⲥ') in no: long = [w for w in long if norm(w).replace(norm('ⲡⲓⲭⲣⲓⲥⲧⲟⲥ'), norm('ⲡⲭⲣⲓⲥⲧⲟⲥ')) not in no or norm('ⲡⲓⲭⲣⲓⲥⲧⲟⲥ') not in norm(w)]
             miss = [w for w in long if norm(w) not in nv and norm(w) not in no]
             onlyn = [w for w in long if norm(w) in nv and norm(w) not in no]
             if onlyn and verbose: only += 1; print('%s %s  正規化の層にだけ合う語: %s\n      原綴り: %s' % (sid, m.group(0), ' '.join(onlyn), ot[:220]))

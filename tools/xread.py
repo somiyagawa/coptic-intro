@@ -121,7 +121,8 @@ EXCLUDE = {
     's': {('l2', 'ⲛⲟⲩⲧⲉ'), ('l16', 'ϭⲓϫ'), ('l16', 'ϫⲟⲉⲓⲥ'), ('l18', 'ϫⲓ'), ('l18', 'ⲃⲁⲡⲧⲓⲥⲙⲁ'), ('gr1', 'ⲃⲉⲕⲉ'), ('gr1', 'ⲁⲡⲉ'), ('gr1', 'ϩⲁⲉ'),
           ('gr1', 'ⲕⲁⲙⲉ'), ('gr1', 'ⲉϩⲉ'), ('gr1', 'ⲥⲁⲃⲏ'), ('gr22', 'ⲡⲓⲥⲧⲉⲩⲉ')},
     # gr1・gr16 の ⲟⲩ- は強勢のない不定冠詞・代名詞（サイード方言版にも「ウ」が 25 ある）。gr22 の ⲙⲉⲧⲁⲛⲟⲉⲓ は、いまの「メタノエイ」が決まりどおり（ギリシア語の語の中の ⲉⲓ はエイ）
-    'b': {('l16', 'ⲉⲣ'), ('l18', 'ⲟⲩⲟϩ'), ('apxB', 'ⲟⲩⲟϩ'), ('l23', 'ⲓⲁⲧ'), ('gr17', 'ⲙⲁϯ'), ('gr22', 'ⲛⲁϩϯ'), ('gr1', 'ⲟⲩ'), ('gr16', 'ⲟⲩ'), ('gr22', 'ⲙⲉⲧⲁⲛⲟⲉⲓ')},
+    'b': {('l16', 'ⲉⲣ'), ('l18', 'ⲟⲩⲟϩ'), ('apxB', 'ⲟⲩⲟϩ'), ('l23', 'ⲓⲁⲧ'), ('gr17', 'ⲙⲁϯ'), ('gr22', 'ⲛⲁϩϯ'), ('gr1', 'ⲟⲩ'), ('gr16', 'ⲟⲩ'), ('gr22', 'ⲙⲉⲧⲁⲛⲟⲉⲓ'),
+          ('l18', 'ⲟⲩ')},          # l18 の表の ⲟⲩ は疑問詞「何」で、「ウー」が正しい（2026-12-13：サイード方言版で語尾と字の組の ⲟⲩ を「ウ」にしたので、多いほうの読みが「ウ」に変わった）
 }
 # ページの方言の語で、決まりに合わない読みが一つだけ残っていたもの（語形, いまのカナ）→ 読み
 OWN = {'s': {('ⲙⲉⲧⲁⲛⲟⲉⲓ', 'メタノイ'): ('metanoei', 'メタノエイ')}, 'b': {}}      # ⲁⲓⲧⲉⲓ アイテイ×4、ⲡⲁⲣⲁⲕⲁⲗⲉⲓ パラカレイ×3 に合わせる
@@ -159,4 +160,21 @@ def article_ou(t, d, stats=None):
     a = t.find('<script id="data"'); head, rest = (t[:a], t[a:]) if a >= 0 else (t, '')
     head, n = re.subn(r'(<span class="rk">)ウー(</span></span><span class="rw">ⲟⲩ</span></span>-)', r'\1ウ\2', head)
     if stats is not None: stats['article ou'] = n
+    head = ou_short(head, stats)
     return head + rest
+
+def ou_short(head, stats=None):
+    """サイード方言版：人称の語尾 ⸗ⲟⲩ「彼ら」と、字の組として挙げる ⲟⲩ の読みも「ウ」にする（2026-12-13、宮川さんの答え：決めることフォーム「両方とも『ウ』にする」）。
+    「ウー」のまま残すのは、疑問詞 ⲟⲩ「何」だけ。字の組の ⲟⲩ は、序・第1課・第12課・文法1 にしか無く、そこに疑問詞の ⲟⲩ は無い（2026-12-13 に一つずつ見た）。
+    第11課の「不定（ⲟⲩ-）」は不定冠詞で、ハイフンが枠の外にあるため article_ou の型に合わなかったもの"""
+    U = re.compile(r'(<span class="rk">)ウー(</span></span><span class="rw">ⲟⲩ</span></span>)')
+    n = {'suffix': 0, 'letters': 0, 'article': 0}
+    def f(m):
+        sid = section_id(head, m.start()); before = re.sub(r'<[^>]+>', '', head[max(0, m.start() - 200):m.start()]); after = re.sub(r'<[^>]+>', '', head[m.end():m.end() + 60])
+        k = ('suffix' if before.endswith('⸗ou') else 'letters' if sid in ('intro', 'l1', 'l12', 'gr1') else 'article' if sid == 'l11' and after.startswith('-') else None)
+        if k is None: return m.group(0)
+        n[k] += 1; return m.group(1) + 'ウ' + m.group(2)
+    head = U.sub(f, head)
+    assert (n['suffix'], n['letters'], n['article']) == (5, 8, 1), n          # 数が変わったら、足した箇所を目で見て、疑問詞でないことを確かめる
+    if stats is not None: stats['ou short'] = sum(n.values())
+    return head
