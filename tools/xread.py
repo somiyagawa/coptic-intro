@@ -175,6 +175,6 @@ def ou_short(head, stats=None):
         if k is None: return m.group(0)
         n[k] += 1; return m.group(1) + 'ウ' + m.group(2)
     head = U.sub(f, head)
-    assert (n['suffix'], n['letters'], n['article']) == (5, 8, 1), n          # 数が変わったら、足した箇所を目で見て、疑問詞でないことを確かめる
+    assert (n['suffix'], n['letters'], n['article']) == (6, 8, 1), n          # 数が変わったら、足した箇所を目で見て、疑問詞でないことを確かめる（2026-12-14：第9課「目的語の語尾」に ⸗ⲟⲩ を一つ足して 5 → 6）
     if stats is not None: stats['ou short'] = sum(n.values())
     return head
