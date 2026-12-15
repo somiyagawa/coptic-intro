@@ -211,6 +211,9 @@
   （`tools/add3.py` の `till_plisch`。表の列は足していない。Till の関係節の終わりの節番号は OCR で読めず「§461 以下」とした）。
 - **Peust の照合と公開（12月16日、同じ会話）**　二冊の文法1 が引く Peust『Egyptian Phonology』の 28 の節番号を、届いた PDF（文字の層あり）の見出しと照らした。どれも在り、内容と合う（§2.7.3「字の名」は、Rochemonteix〔イスナ〕・Prince〔アスワン〕・ゼニーヤの読み方の記録を挙げる節）。直す所は無い。発音記号の例（/ˈtori/ など）は、12月12日に画像で確かめたまま。
   付録F の Till・Plisch の分の公開：コミット a172e74。アーティファクト：入口と二冊 第71版（ボハイラ方言版は変更なし、第82版のまま）。PDF：サイード方言版 271 ページ（270 から 1 ページ増えた）、はみ出し 0、欠けた字 0。ボハイラ方言版は 282 ページのまま。
+- **さらに五点（12月16日、同じ会話。Shisha-Halevy）**　扉・冒頭だけを読んだ（この会話の中でしか読めない）：『Coptic Grammatical Categories』（Analecta Orientalia、Roma。266 ページ、画像だけ）、『Coptic Grammatical Chrestomathy』（Orientalia Lovaniensia Analecta、Leuven: Peeters。298 ページ、画像だけ）、
+  『Topics in Coptic Syntax: Structural Studies in the Bohairic Dialect』（Orientalia Lovaniensia Analecta、Leuven: Peeters。766 ページ、画像だけ。同じ本が二つ届いた）、「Bohairic」（The Coptic Encyclopedia 第8巻 A53b–A60a。文字の層あり）、
+  Boudhors & Shisha-Halevy「Two Remarkable Features of Coptic Syntax」（ZÄS 139、2012。文字の層あり）。刊年は扉で読めておらず、教材の参考文献の年（1986、1988、2007）は照らしていない。
 - **申し送り**　Layton の個々の項目の節番号（文法編の各項目に添えたもの）は、今回は章の範囲と上の数か所だけを見た。コプト語の語形を PDF で確かめるには、ページを画像にして読む必要がある（文字の層ではコプト語が崩れる）。
 - **続き（12月16日 0時台、同じ会話。宮川さんの「はい、お願いします」）：Lambdin・Müller・Layton の番号を原本で照らした**　`tools/add3.py` の `refs1216`。コミットは下の「公開」。
   - Lambdin（PDF は画像だけ。第1〜30課を OCR にかけて各節の見出しを読んだ）：二冊の付録F と各章の欄で三つを直した。文法9 `24.2–24.3、30.3` → `24.2、30.3`（24.3 は数詞の続き）、文法28 `10.4、28.2` → `28.2`（10.4 は名詞を含む前置詞 `ⲧⲟⲟⲧ⸗`）、
