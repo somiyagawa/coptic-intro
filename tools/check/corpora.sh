@@ -5,6 +5,7 @@
 #     Coptic SCRIPTORIUM corpora  https://github.com/CopticScriptorium/corpora
 #     KELLIA Comprehensive Coptic Lexicon  https://github.com/KELLIA/dictionary
 #     教会の典礼書（聖ビショイ教会の対訳 PDF 六冊。tools/check/lit.py の冒頭を見る）
+#     ⲣⲉⲙⲛ̀ⲭⲏⲙⲓ のデータ  https://github.com/pishoyg/coptic （聖書と Crum の辞書だけを取る。tools/check/remn.py の冒頭を見る）
 #   できるもの（置き場所の下）:
 #     snt.pkl   サイード方言 新約（sahidica.nt）      bnt.pkl  ボハイラ方言 新約（bohairic.nt）   どちらも、原綴りの本文と正規化した本文の両方を持つ
 #     sot.pkl   サイード方言 旧約（sahidic.ot）       allS.pkl 上の三つ以外の文書（文ごと。ボハイラ方言の文書は除く）
@@ -35,4 +36,6 @@ python3 "$HERE/tt_sent_index.py" "$D/allS.pkl" "$D/allS/*.tt"
 COPTIC_CORPORA="$D" python3 "$HERE/lit.py" get || echo "典礼書は取れませんでした（lit.py は使えません。pdftotext が無いときは apt-get install poppler-utils）"
 # サイード方言の新約聖書のもう一つの本文（Horner 1911。コーパスの本文と違う語形を見つけたときに照らす。取れなくても先へ進む）
 COPTIC_CORPORA="$D" python3 "$HERE/horner.py" get || echo "Horner の本文は取れませんでした（horner.py は使えません）"
+# ⲣⲉⲙⲛ̀ⲭⲏⲙⲓ（pishoyg/coptic）の聖書（ボハイラ方言の旧約聖書を含む）と Crum の辞書（2026-12-15、宮川さんの指示。取れなくても先へ進む）
+COPTIC_CORPORA="$D" python3 "$HERE/remn.py" get || echo "pishoyg/coptic のデータは取れませんでした（remn.py は使えません）"
 echo "資料の置き場所: $D"
