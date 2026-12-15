@@ -2562,6 +2562,34 @@ def layton_cg(t, d):
         assert x.count(k) == 1, x.count(k); e = x.index(k) + len(k); return x[:e] + '\n' + row + x[e:]
     return edit(t, 'bib', bib)
 
+# ── 2026-12-16（0時台、宮川さんとの会話の続き）　届いた原本（Lambdin、Müller、Layton『A Coptic Grammar』）で、付録F と「他の文法書」の欄の番号を照らした ─────────────
+#   Lambdin（PDF は画像だけ。第1〜30課を OCR にかけ、各節の見出しを読んだ）：24.3 は「Numbers (continued)」で活用の体系ではない。10.4 は名詞を含む前置詞（ⲧⲟⲟⲧ⸗）で、転移ではない。
+#     30.9 は ϣⲱⲡⲉ＋状況節による持続の未来で、時と場所の言い方ではない。28.7 が「位置を言う副詞・前置詞（ⲛ̄ⲃⲟⲗ、ϩⲓϩⲟⲩⲛ）」。ほかの欄は見出しと合う。
+#   Müller（目次）：ボハイラ方言版の欄は目次の題と合う。文法15〜27 の「—」のうち、目次の題から当たる節が決まるもの十章を埋めた
+#     （3.6 名詞文、7.3 第二時制・7.6 分裂文・11.2 強調、9.7 非人称、7.5 補文、5.6 受け身・7.4 再帰・10.4 使役、11.7 比較、7.2 ギリシア語の動詞、4.5 位置・10.6 副詞、6.3・9.3・12.6 数詞、12.1 条件）。
+#   Layton『A Coptic Grammar』の個々の節：§§231–237 が接続詞（236 否定、237 接続詞なしの連結）、§§238–239 が文頭で態度を示す語。ほかに引いた節（§12、§§28–33、§85、§87、§109–125、§133–135、§139、§171、§178、
+#     §§183–185、§188、§214、§223、§§234–235、§241、§376、§§381–382、§§403–404、§§486–487、§§505–507、§§518–520、§§529–530）は、内容と合う。
+MUELLER_FILL = {15: '3.6', 16: '7.3、7.6、11.2', 17: '9.7', 18: '7.5', 19: '5.6、7.4、10.4', 20: '11.7', 22: '7.2', 24: '4.5、10.6', 25: '6.3、9.3、12.6', 27: '12.1'}
+def refs1216(t, d):
+    i = t.find('<script id="data"'); head, rest = t[:i], t[i:]
+    for old, new in [('24.2–24.3、30.3', '24.2、30.3'), ('10.4、28.2', '28.2'), ('8.1、28.6、30.9', '8.1、28.6–28.7')]:
+        assert head.count(old) == 2, (old, head.count(old)); head = head.replace(old, new)
+    t = head + rest
+    if d == 's':
+        t = edit(t, 'gr13', lambda x: sub1(sub1(x, '§§231–235、', '§§231–237、'), '§§236–239', '§§238–239'))
+        return t
+    def fill(n, ref):
+        def apx(x):
+            x, k = re.subn(r'(<td>文法 %d [^<]*</td>\n)<td>—</td>' % n, lambda m: m.group(1) + '<td>' + ref + '</td>', x); assert k == 1, (n, k); return x
+        def box(x):
+            a = '<strong>他の文法書</strong>：Layton『A Coptic Grammar』'
+            if n == 20: assert x.count(a) == 0; return x          # ボハイラ方言版の文法20 には、この欄が無い（付録F の表だけを埋める）
+            assert x.count(a) == 1, (n, x.count(a))
+            return x.replace(a, '<strong>他の文法書</strong>：Müller『Grammatik des Bohairischen』' + ref + '／Layton『A Coptic Grammar』')
+        return edit(edit(t, 'apxF', apx), 'gr%d' % n, box)
+    for n, ref in MUELLER_FILL.items(): t = fill(n, ref)
+    return t
+
 def translit_text_b(t):
     """2026-12-13 の宮川さんの指示（教会ボハイラ方言の転写は ⲃ = v、ⲟⲩ = u）に合わせて、転写の方式を書いた文と、文法1 の転写の例を直す。
     読みの単位・語彙の表・語彙のデータは tools/translit_b.py が直す"""
@@ -2636,6 +2664,7 @@ def apply(t, d, s, b):
     t = g11x_s(t, s, b) if d == 's' else g11x_b(t, s, b)       # 2026-12-15（20:23）　7A の 25（旧約聖書・Crum）、組11 の添削（二巡目）
     t = g12x_s(t, s, b) if d == 's' else g12x_b(t, s, b)       # 2026-12-15（22:23）　フォームの答え、7A の 25 (c)、組12 の添削（二巡目）
     t = layton_cg(t, d)                                        # 2026-12-15（23時台）　Layton『A Coptic Grammar』の章の節の範囲、山中 2024
+    t = refs1216(t, d)                                         # 2026-12-16（0時台）　Lambdin・Müller・Layton の番号を原本で照らした
     if d == 'b': t = greek_es_b(t)                             # 7A の 24：ギリシア語由来の -ⲏⲥ の語のカナ（b('…') で足す回は、この行より前で呼ぶ）
     # 一字の子音だけの形（ϥ-、⸗ϥ、ⲕ-、⸗ⲥ など）にも読みを付ける（2026-12-11、宮川さんの指摘「ϥ にカタカナなどがないのはなぜ」）。
     # もとの本文では、母音の無い一字の接頭辞・接尾辞だけが読みなしだった。字そのものを挙げる所（文字の表など）は変えない。
