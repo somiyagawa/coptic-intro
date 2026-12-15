@@ -196,6 +196,13 @@
   (1)『20 Lessons』第6課 §43 の限定の語は `ⲟⲩⲏⲣ`・`ⲛⲓⲙ`「誰」・`ⲟⲩ`・`ⲁϣ`・`ϩⲁϩ`・`ⲗⲁⲁⲩ` の六つで、`ⲕⲉ-`「別の」は §61（第8課）。付録F の文法3 の欄（第2〜3課、第8課）は今のままでよい（22:23 の回の申し送りは、これで済み）。
   (2) 山中の本は、扉が『コプト語文法マニュアル：コプト語テキストを読むために』、表紙は「コプト語の文法マニュアル」、デザインエッグ株式会社、ISBN 978-4-8150-4275-2、本体 1,800 円（PDF は画像だけで、刊行年は読めていない）。
   Lambdin と Müller の節番号（付録F の欄）は、下の「続き」で照らした。Peust の箇所は、まだ。
+- **さらに届いた原本（12月16日、同じ会話）**　宮川さんが六点を添えた。扉だけを読んだ（本文との照合はまだ。この会話の中でしか読めない）：
+  W. C. Till『Koptische Grammatik (Saïdischer Dialekt)』（Lehrbücher für das Studium der orientalischen Sprachen 1、Leipzig: Harrassowitz、**1955**。文字の層あり。教材の参考文献は「第3版 1966」）、
+  L. Stern『Koptische Grammatik』（Leipzig: T. O. Weigel、1880。文字の層あり）、M. G. Schwartze『Koptische Grammatik』（H. Steinthal 編、Berlin: Dümmler、1850。文字の層あり）、
+  G. Steindorff『Koptische Grammatik mit Chrestomathie, Wörterverzeichnis und Literatur』（Porta Linguarum Orientalium、Berlin: Reuther & Reichard。版と刊年は扉をまだ読めていない）、
+  W. Till『Achmîmisch-koptische Grammatik mit Chrestomathie und Wörterbuch』（Leipzig: J. C. Hinrichs、1928。画像だけ）、
+  G. Bauer『Athanasius von Qūṣ, Qilādat at-taḥrīr fī ʿilm at-tafsīr: Eine koptische Grammatik in arabischer Sprache aus dem 13./14. Jahrhundert』（Islamkundliche Untersuchungen 17、Freiburg im Breisgau: Klaus Schwarz、1972。画像だけ）。
+  付録F の「Till と Plisch は目次を確認できなかった」は、Till については、この PDF で確かめられる（まだしていない）。
 - **申し送り**　Layton の個々の項目の節番号（文法編の各項目に添えたもの）は、今回は章の範囲と上の数か所だけを見た。コプト語の語形を PDF で確かめるには、ページを画像にして読む必要がある（文字の層ではコプト語が崩れる）。
 - **続き（12月16日 0時台、同じ会話。宮川さんの「はい、お願いします」）：Lambdin・Müller・Layton の番号を原本で照らした**　`tools/add3.py` の `refs1216`。コミットは下の「公開」。
   - Lambdin（PDF は画像だけ。第1〜30課を OCR にかけて各節の見出しを読んだ）：二冊の付録F と各章の欄で三つを直した。文法9 `24.2–24.3、30.3` → `24.2、30.3`（24.3 は数詞の続き）、文法28 `10.4、28.2` → `28.2`（10.4 は名詞を含む前置詞 `ⲧⲟⲟⲧ⸗`）、
