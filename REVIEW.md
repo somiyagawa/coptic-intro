@@ -206,6 +206,9 @@
 - **さらに五点（12月16日、同じ会話）**　扉・冒頭だけを読んだ（この会話の中でしか読めない）：U.-K. Plisch『Einführung in die koptische Sprache』（Sprachen und Kulturen des christlichen Orients 5、Wiesbaden: Reichert、1999。文字の層あり）、
   A. Mallon『Coptic Grammar』（Boulos Ayad Ayad 訳。493 ページ、画像だけ。12月13日に Drive で書誌を確かめた本）、H. P. Houghton『The Coptic Verb: Bohairic Dialect』（第2版、Leiden: Brill、1959。76 ページ）、
   Plisch「Das Evangelium des Judas」（ZAC 2006、10 ページ）、Houghton の書評（Greek Loan-Words in the Sahidic and Bohairic についての、The Classical Weekly 36.16、1943、pp. 184–185）。
+- **さらに三点と、Till・Plisch の目次（12月16日、同じ会話）**　扉で確かめた：G. Steindorff『Lehrbuch der koptischen Grammatik』（Chicago: University of Chicago Press、1951）、H. J. Polotsky『Études de syntaxe copte』（Le Caire、1944）、
+  W. C. Till『Koptische Dialektgrammatik』（第2版、München: C. H. Beck、1961）。サイード方言版 付録F「そのほかの文法書」の「目次を確認できなかったため、対応する節は示していません」を、Till 1955 の節の区切りと Plisch 1999 の章（A〜Y）の一覧に改めた
+  （`tools/add3.py` の `till_plisch`。表の列は足していない。Till の関係節の終わりの節番号は OCR で読めず「§461 以下」とした）。
 - **申し送り**　Layton の個々の項目の節番号（文法編の各項目に添えたもの）は、今回は章の範囲と上の数か所だけを見た。コプト語の語形を PDF で確かめるには、ページを画像にして読む必要がある（文字の層ではコプト語が崩れる）。
 - **続き（12月16日 0時台、同じ会話。宮川さんの「はい、お願いします」）：Lambdin・Müller・Layton の番号を原本で照らした**　`tools/add3.py` の `refs1216`。コミットは下の「公開」。
   - Lambdin（PDF は画像だけ。第1〜30課を OCR にかけて各節の見出しを読んだ）：二冊の付録F と各章の欄で三つを直した。文法9 `24.2–24.3、30.3` → `24.2、30.3`（24.3 は数詞の続き）、文法28 `10.4、28.2` → `28.2`（10.4 は名詞を含む前置詞 `ⲧⲟⲟⲧ⸗`）、
