@@ -3,6 +3,7 @@
 作り直しのいちばん最後に働く（add3.apply の終わり）。グロスの無い語（<span class="rw">語</span>）だけを変える。カナ・転写・強勢の印は変えない。
   (1) 語形の表（tools/hyph_table.py）にある語は、切った形に置き換える。ⲛⲉⲧ → ⲛ-ⲉⲧ はサイード方言版だけ（ボハイラ方言版の ⲛⲉⲧ-ⲁ⸗ϥ- は否定の第二完了）。
   (2) 前置詞と ⲛ̄ϭⲓ の後の空白を、ハイフンにする（後ろに、同じまとまりの語が続くときだけ）。ボハイラ方言の ⲛ̀ϫⲉ は変えない。
+  (3) 地の文で ⲛ̄ϭⲓ とだけ挙げる所は ⲛ̄ϭⲓ- と書く（サイード方言版と、ボハイラ方言版に引くサイード方言の形）。
 語彙のデータ（<script id="data">）は変えない。"""
 import re
 from hyph_table import TABLE
@@ -31,4 +32,11 @@ def apply(t, d, st=None):
         if s.rfind('<span class="bc">', 0, m.start()) > s.rfind('</div>', 0, m.start()): return m.group(0)
         st['- '] = st.get('- ', 0) + 1; return m.group(0).replace('</span></span>- <', '</span></span>-<')
     head = re.sub(r'<span class="rw">([^<]+)</span></span>- (<span class="rb)', prep2, head)
+    # (3) 地の文で ⲛ̄ϭⲓ とだけ挙げる所は ⲛ̄ϭⲓ- と書く（7A-26 (e)。2026-12-16 の 18:23 の回）。グロスの付いた語の一行目と、既に後ろにハイフンのある所は変えない
+    NK = 'ⲛ\u0304ϭⲓ'
+    if d == 's':
+        head, n = re.subn(r'(<span class="rw">' + NK + r'</span></span></span>)(?!-|</span>)', r'\1-', head); st['ⲛ̄ϭⲓ とだけ'] = n
+    else:
+        head, n = re.subn(r'(<span class="copt" lang="cop">' + NK + r'</span>)(?!-)', r'\1-', head)
+        head, m = re.subn(r'( ' + NK + r') (<span class="rb")', r'\1-<wbr>\2', head); st['ⲛ̄ϭⲓ とだけ'] = n + m
     return head + rest
