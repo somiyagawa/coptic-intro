@@ -1,0 +1,34 @@
+# -*- coding: utf-8 -*-
+"""冠詞と名詞の間・前置詞の後にハイフンを入れる（2026-12-16、宮川さんの指示「ⲡ-ⲣⲏ, ϩⲓ-」「ⲟⲩ-ⲣⲱⲙⲉ」「二冊とも全部そろえる」「ⲛ̄ϭⲓ- はサイード方言の場合、ハイフンをつける」。REVIEW.md 7A-26）。
+作り直しのいちばん最後に働く（add3.apply の終わり）。グロスの無い語（<span class="rw">語</span>）だけを変える。カナ・転写・強勢の印は変えない。
+  (1) 語形の表（tools/hyph_table.py）にある語は、切った形に置き換える。ⲛⲉⲧ → ⲛ-ⲉⲧ はサイード方言版だけ（ボハイラ方言版の ⲛⲉⲧ-ⲁ⸗ϥ- は否定の第二完了）。
+  (2) 前置詞と ⲛ̄ϭⲓ の後の空白を、ハイフンにする（後ろに、同じまとまりの語が続くときだけ）。ボハイラ方言の ⲛ̀ϫⲉ は変えない。
+語彙のデータ（<script id="data">）は変えない。"""
+import re
+from hyph_table import TABLE
+PREP = set('''ϩⲛ̄ ϩⲙ̄ ⲙⲛ̄ ⲛ̄ϭⲓ ⲉϫⲛ̄ ⲉϫⲙ̄ ϩⲓϫⲛ̄ ϩⲓϫⲙ̄ ⲙⲛ̄ⲛ̄ⲥⲁ ⲛ̄ⲥⲁ ϩⲓⲧⲛ̄ ϩⲓⲧⲙ̄ ⲛⲁϩⲣⲛ̄ ϩⲁϩⲧⲛ̄ ⲉⲧⲃⲉ ⲛ̄ⲧⲉ
+ϧⲉⲛ ⲛⲉⲙ ⲉⲑⲃⲉ ⲛ̀ⲧⲉ ⲉ̀ϫⲉⲛ ϩⲓϫⲉⲛ ⲙⲉⲛⲉⲛⲥⲁ ⲛ̀ⲥⲁ ϩⲓⲧⲉⲛ ϧⲁ ⲓⲥϫⲉⲛ ϩⲓ ϣⲁ ϩⲁ ⲕⲁⲧⲁ ⲡⲁⲣⲁ ⲭⲱⲣⲓⲥ ⲟⲩⲃⲉ'''.split())
+def apply(t, d, st=None):
+    st = {} if st is None else st
+    i = t.find('<script id="data"'); head, rest = (t[:i], t[i:]) if i >= 0 else (t, '')
+    def word(m):
+        w = m.group(1)
+        s = m.string
+        if s.rfind('<span class="bc">', 0, m.start()) > s.rfind('</div>', 0, m.start()): st['fig'] = st.get('fig', 0) + 1; return m.group(0)   # 図の部品の中は変えない（読みが重なる）
+        if w == 'ⲛⲉⲧ' and d == 's': st['table'] = st.get('table', 0) + 1; return '<span class="rw">ⲛ-ⲉⲧ</span>'
+        if w in TABLE: st['table'] = st.get('table', 0) + 1; return '<span class="rw">' + TABLE[w] + '</span>'
+        return m.group(0)
+    head = re.sub(r'<span class="rw">([^<]+)</span>', word, head)
+    def prep(m):
+        if m.group(1) not in PREP: return m.group(0)
+        s = m.string
+        if s.rfind('<span class="bc">', 0, m.start()) > s.rfind('</div>', 0, m.start()): st['fig'] = st.get('fig', 0) + 1; return m.group(0)   # 図の部品の中は、読みが重なるので空白のまま
+        st[m.group(1)] = st.get(m.group(1), 0) + 1; return m.group(0)[:-len(m.group(2)) - 1] + '-<wbr>' + m.group(2)       # 折り返しは、もとの空白の位置でできるようにする
+    head = re.sub(r'<span class="rw">([^<]+)</span></span> (<span class="rb)', prep, head)
+    def prep2(m):                                              # 「ϩⲙ̄- ⲡ-ⲧⲣⲉ⸗ϥ-」のように、ハイフンの後に空白が残っている所
+        if m.group(1) not in PREP: return m.group(0)
+        s = m.string
+        if s.rfind('<span class="bc">', 0, m.start()) > s.rfind('</div>', 0, m.start()): return m.group(0)
+        st['- '] = st.get('- ', 0) + 1; return m.group(0).replace('</span></span>- <', '</span></span>-<')
+    head = re.sub(r'<span class="rw">([^<]+)</span></span>- (<span class="rb)', prep2, head)
+    return head + rest

@@ -3236,4 +3236,6 @@ def apply(t, d, s, b):
     print(d, 'accent', sorted(st.items(), key=lambda x: -x[1]))
     if os.environ.get('AC_SHOW'): print('  noalign:', ' / '.join('%s=%s' % x for x in na[:60]))
     t = ouo_jinkim(t, d)                                       # 2026-12-16（14:23）　フォームの答え：ボハイラ方言の ⲟⲩⲱ̀ のジンキム
+    import hyph                                                # 2026-12-16（18時台）　冠詞と名詞の間・前置詞の後にハイフン（宮川さんの指示。7A-26。tools/hyph.py。かならず、いちばん最後）
+    hs = {}; t = hyph.apply(t, d, hs); print(d, 'hyphen', sorted(hs.items(), key=lambda x: -x[1]))
     return t
