@@ -2982,7 +2982,7 @@ def ouo_jinkim(t, d):
     （b('…ⲟⲩⲱ') と書いても、ここでジンキムが付く）。サイード方言版は、付録E に引くボハイラ方言の ⲁ⸗ϥ-ⲉⲣ-ⲟⲩⲱ ⲛ̀ϫⲉ の一か所だけ"""
     L = 'ⲁ-ⲱϣ-ϯ'
     if d == 'b':
-        t, n = re.subn(r'ⲟⲩⲱ(?![̀̄%s])' % L, 'ⲟⲩⲱ̀', t); print('b ⲟⲩⲱ → ⲟⲩⲱ̀', n); assert n >= 22, n      # 2026-12-16 の時点で 22（読みの単位 12、グロスの切り方の行 8、語彙のデータ 2）
+        t, n = re.subn(r'ⲟⲩⲱ(?![̀̄%s])' % L, 'ⲟⲩⲱ̀', t); print('b ⲟⲩⲱ → ⲟⲩⲱ̀', n); assert n >= 22, n      # 2026-12-16 の時点で 22（読みの単位 16、グロスの切り方の行 4、語彙のデータ 2）
     else:
         rx = re.compile(r'(<span class="rw">ⲟⲩⲱ)(</span></span> <span class="rb">(?:(?!<span class="rb">).)*?<span class="rw">ⲛ\u0300ϫⲉ</span>)', re.S)
         t, n = rx.subn(lambda m: m.group(1) + '̀' + m.group(2), t); print('s ⲟⲩⲱ → ⲟⲩⲱ̀', n); assert n == 1, n
