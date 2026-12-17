@@ -4,7 +4,7 @@
   (1) 語形の表（tools/hyph_table.py）にある語は、切った形に置き換える。ⲛⲉⲧ → ⲛ-ⲉⲧ はサイード方言版だけ（ボハイラ方言版の ⲛⲉⲧ-ⲁ⸗ϥ- は否定の第二完了）。
   (2) 前置詞と ⲛ̄ϭⲓ の後の空白を、ハイフンにする（後ろに、同じまとまりの語が続くときだけ）。ボハイラ方言の ⲛ̀ϫⲉ は変えない。
   (3) 地の文で ⲛ̄ϭⲓ とだけ挙げる所は ⲛ̄ϭⲓ- と書く（サイード方言版と、ボハイラ方言版に引くサイード方言の形）。
-語彙のデータ（<script id="data">）は変えない。"""
+語彙のデータ（<script id="data">）は、下の DATA に挙げた見出しだけを変える。"""
 import re
 from hyph_table import TABLE
 PREP = set('''ϩⲛ̄ ϩⲙ̄ ⲙⲛ̄ ⲛ̄ϭⲓ ⲉϫⲛ̄ ⲉϫⲙ̄ ϩⲓϫⲛ̄ ϩⲓϫⲙ̄ ⲙⲛ̄ⲛ̄ⲥⲁ ⲛ̄ⲥⲁ ϩⲓⲧⲛ̄ ϩⲓⲧⲙ̄ ⲛⲁϩⲣⲛ̄ ϩⲁϩⲧⲛ̄ ⲉⲧⲃⲉ ⲛ̄ⲧⲉ
@@ -39,4 +39,15 @@ def apply(t, d, st=None):
     else:
         head, n = re.subn(r'(<span class="copt" lang="cop">' + NK + r'</span>)(?!-)', r'\1-', head)
         head, m = re.subn(r'( ' + NK + r') (<span class="rb")', r'\1-<wbr>\2', head); st['ⲛ̄ϭⲓ とだけ'] = n + m
-    return head + rest
+    return head + data(rest, d, st)
+# 語彙のデータ（クイズとカードの見出し）のうち、前置詞＋名詞の形（7A-26 の残り ②。2026-12-17）。本文の語彙の表と同じ切り方にする。読み（m）は変えない。
+# カードは見出しの綴りで「覚えた」を記録するので、ここに挙げた見出しは、利用者の端末の記録が一度だけ消える。
+DATA = {'s': {'ⲙ\u0304ⲙⲏⲛⲉ': 'ⲙ\u0304-ⲙⲏⲛⲉ'},
+        'b': {'ⲙ\u0300ⲙⲏⲛⲓ': 'ⲙ\u0300-ⲙⲏⲛⲓ', 'ⲛ\u0300ⲥⲏⲟⲩ ⲛⲓⲃⲉⲛ': 'ⲛ\u0300-ⲥⲏⲟⲩ ⲛⲓⲃⲉⲛ', 'ϣⲁ ⲉ\u0300ⲛⲉϩ': 'ϣⲁ-ⲉ\u0300ⲛⲉϩ', 'ⲉⲑⲃⲉ ⲟⲩ': 'ⲉⲑⲃⲉ-ⲟⲩ'}}
+def data(rest, d, st):
+    if not rest: return rest
+    for old, new in DATA[d].items():
+        a, z = '"h": "%s"' % old, '"h": "%s"' % new
+        assert rest.count(a) == 2 and rest.count(z) == 0, (old, rest.count(a), rest.count(z))     # クイズに一つ、カードに一つ
+        rest = rest.replace(a, z); st['data'] = st.get('data', 0) + 2
+    return rest
