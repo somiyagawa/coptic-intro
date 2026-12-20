@@ -18,6 +18,7 @@ const [,, page_, out]=process.argv;
       else if(e.matches('[data-go]')){ if(!cur){cur={name:'',ids:[]}; out.parts.push(cur)} cur.ids.push(e.getAttribute('data-go')) }
       else [...e.children].forEach(walk);
     });
+    document.querySelectorAll('.au,.au-note').forEach(e=>e.remove());   // 音声の ▶ のボタンと、序の「音声」の項目（tools/audio.py）は、本には入れない
     const ids=[...document.querySelectorAll('section.view')].map(s=>s.id);
     ids.forEach(id=>{ const g=document.querySelector('[data-go="'+id+'"]'); if(g) g.click() });
     ids.forEach(id=>{
