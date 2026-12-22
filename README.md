@@ -8,7 +8,7 @@ GitHub の main に push すると Vercel が公開します。フレームワ�
 
 - index.html     方言の選択画面（写本と織物の写真は img/。出典は画面の下の「この画面の写本と織物」と REVIEW.md）
 - sahidic.html   基礎コプト語古典サイード方言文法入門（全24課、文法28章）
-- bohairic.html  コプト語教会ボハイラ方言入門（全24課、文法28章）
+- bohairic.html  コプト語教会ボハイラ方言入門（全25課、文法28章）
 
 ## tools/（公開には含めません）
 

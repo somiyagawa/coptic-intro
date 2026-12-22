@@ -390,6 +390,8 @@ def main(base, out):
         t = layer(t)
         import audio                                        # 2026-12-20　音声（語を押すと読む、例に ▶。tools/audio.py。本文は変えない。かならず最後）
         t = audio.apply(t, 's' if name == 'sahidic' else 'b')
+        import l25                                          # 2026-12-22　ボハイラ方言版 第25課（出来上がりの HTML を差し込む。tools/l25.py。audio より後）
+        t = l25.apply(t, 's' if name == 'sahidic' else 'b')
         open(os.path.join(out, name + '.html'), 'w', encoding='utf-8').write(t)
         print(name, len(t))
 
