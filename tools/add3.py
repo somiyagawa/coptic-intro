@@ -3067,11 +3067,11 @@ def g6z_s(t, s, b):
         def f(m):
             w, nx = m.group(1), m.group(2)
             if only and w not in only: return m.group(0)
-            if w in ('ⲛ̄', 'ⲙ̄', 'ⲣ̄') and not re.match(r' ?＝', nx): return m.group(0)        # 前置詞・属格の ⲛ̄-・ⲙ̄-、動詞 ⲣ̄- は読みを残す
+            if w in ('ⲛ̄', 'ⲙ̄', 'ⲣ̄') and not re.match(r'(?:</span>)? ?＝', nx): return m.group(0)        # 前置詞・属格の ⲛ̄-・ⲙ̄-、動詞 ⲣ̄- は読みを残す
             n[0] += 1; return w + nx
-        x = re.sub(r'<span class="rb"><span class="rt" aria-hidden="true"><span class="rl">[^<]*</span><span class="rk">(?:(?!</span></span>).)*?</span></span><span class="rw">((?:[\u2c80-\u2cff]\u0304)+)</span></span>(.{0,2})', f, x, flags=re.S)
+        x = re.sub(r'<span class="rb"><span class="rt" aria-hidden="true"><span class="rl">[^<]*</span><span class="rk">(?:(?!</span></span>).)*?</span></span><span class="rw">((?:[\u2c80-\u2cff]\u0304)+)</span></span>((?:</span>)?.{0,2})', f, x, flags=re.S)
         assert n[0] == n0, (n[0], n0); return x
-    t = edit(t, 'gr5', lambda x: nonum(x, 4)); t = edit(t, 'gr25', lambda x: nonum(x, 13)); t = edit(t, 'l23', lambda x: nonum(x, 1, only=('ⲃ̄',)))
+    t = edit(t, 'gr5', lambda x: nonum(x, 5)); t = edit(t, 'gr25', lambda x: nonum(x, 14)); t = edit(t, 'l23', lambda x: nonum(x, 1, only=('ⲃ̄',)))
     # 直し（決まり：関係節 ⲛ-ⲉⲧ-ϥ̄-。REVIEW.md 9、宮川さんの例 ⲛ-ⲉⲧ-ⲟⲩ-ⲛⲁ-ⲥⲡ̄ⲥⲱⲡ⸗ⲟⲩ）：文法20 ヨハネ 5:21 の ⲛⲉⲧ-ϥ̄-ⲟⲩⲁϣ⸗ⲟⲩ → ⲛ-ⲉⲧ-ϥ̄-ⲟⲩⲁϣ⸗ⲟⲩ（⸗ → - は hyph.py の (5)）
     return edit(t, 'gr20', lambda x: sub1(x, '<span class="rw">ⲛⲉⲧ⸗ϥ̄</span>', '<span class="rw">ⲛ-ⲉⲧ⸗ϥ̄</span>'))
 def g6z_b(t, s, b):
