@@ -80,6 +80,18 @@ def apply(t, d, st=None):
     head = re.sub(r'(<span class="rw">(?:ⲫⲏ|ⲑⲏ|ⲛⲏ)</span></span>) (<span class="rb">' + RT + r'<span class="rw">(?:(?:ⲉⲧ|ⲉⲑ)(?:-[^<]*)?|ⲉ\u0300ⲧ(?:-ⲁ[^<]*)?)</span>)', dem, head, flags=re.S)
     head, n = re.subn(r'(<span class="rw">(?:ⲫⲏ|ⲑⲏ|ⲛⲏ)</span></span>)-(?:<wbr>)?(<span class="rb">' + RT + r'<span class="rw">ⲉ\u0300ⲧⲉ</span>)', r'\1 \2', head, flags=re.S); st['ⲫⲏ-ⲉ̀ⲧⲉ → ⲫⲏ ⲉ̀ⲧⲉ'] = n
     want = {'s': (2, 0), 'b': (23, 3)}[d]; assert (st.get('ⲫⲏ ⲉⲧ- → ⲫⲏ-ⲉⲧ-', 0), n) == want, (st.get('ⲫⲏ ⲉⲧ- → ⲫⲏ-ⲉⲧ-', 0), n, want)
+    # (8) サイード方言版：不定冠詞 ⲟⲩ- と名詞が一つの単位になっている語の読み「ウー…」を、決まりどおり「ウ・…」にする（2026-12-25 の 22:23 の回。7A-21 の漏れ）。
+    #     もとの本文で続け書きだった語（ⲟⲩϩⲁⲓ など）は、カナに中黒が無く、xread.article_ou（ⲟⲩ だけの単位を直す）にも当たらなかった。
+    #     ⲟⲩ-ⲁⲅⲅⲉⲗⲟⲥ ウ・アンゲロス、ⲟⲩ-ⲣⲱⲙⲉ ウ・ローメ と同じ読みにそろえる。語形が増えたら止まるので、冠詞＋名詞であることを目で確かめて足す
+    if d == 's':
+        OU = {'ⲟⲩ-ϩⲁⲓ', 'ⲟⲩ-ⲕⲟⲩⲓ', 'ⲟⲩ-ⲙⲛ\u0304ⲧⲛⲁ', 'ⲟⲩ-ⲡⲣⲟⲫⲏⲧⲏⲥ', 'ⲟⲩ-ⲡⲣⲟⲫⲏⲧⲓⲁ', 'ⲟⲩ-ⲣⲁⲥⲟⲩ', 'ⲟⲩ-ⲥⲁⲧⲉⲉⲣⲉ', 'ⲟⲩ-ⲭⲱⲣⲁ'}
+        def ou(m):
+            assert m.group(3) in OU, m.group(3)
+            st['ⲟⲩ- の読み'] = st.get('ⲟⲩ- の読み', 0) + 1; return m.group(1) + 'ウ・' + m.group(2) + m.group(3) + '</span>'
+        head = re.sub(r'(<span class="rk">)(?:ウー|<b class="ac">ウ</b>ー)((?:(?!</span>).)*</span></span><span class="rw">)(ⲟⲩ-[^<]+)</span>', ou, head)   # ⲟⲩ-ⲕⲟⲩⲓ は、冠詞に強勢の印まで付いていた
+        a = '<span class="rk">ヘン・<b class="ac">ク</b>イ</span></span><span class="rw">ϩⲉⲛ-ⲕⲟⲩⲓ</span>'; assert head.count(a) == 1, head.count(a)   # ⲕⲟⲩⲓ のカナは、ほかの 8 か所と同じ「クウィ」に（方針1）
+        head = head.replace(a, '<span class="rk">ヘン・<i class="kc">ク</i>ウィ</span></span><span class="rw">ϩⲉⲛ-ⲕⲟⲩⲓ</span>')
+        assert st.get('ⲟⲩ- の読み', 0) == 12, st.get('ⲟⲩ- の読み', 0)
     return head + data(rest, d, st)
 # 語彙のデータ（クイズとカードの見出し）のうち、前置詞＋名詞の形（7A-26 の残り ②。2026-12-17）。本文の語彙の表と同じ切り方にする。読み（m）は変えない。
 # カードは見出しの綴りで「覚えた」を記録するので、ここに挙げた見出しは、利用者の端末の記録が一度だけ消える。
