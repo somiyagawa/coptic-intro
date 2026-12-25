@@ -5,7 +5,9 @@
     python3 tools/check/reading.py s          サイード方言版だけ（b はボハイラ方言版だけ）
 
 調べる課：サイード方言版 第19課（マタイ 6:9–13）、第20課（ヨハネ 1）、第21課（マタイ 5）、第23課（ルカ 15）、第24課（一コリント 13）、
-ボハイラ方言版 第19課（マタイ 6:9–13）、第20課（ヨハネ 1）、第23課（マタイ 5）、第25課（ルカ 1:46–50。2026-12-22 から）。本文の中の節の番号で区切り、その節の原綴りの本文と比べる
+ボハイラ方言版 第19課（マタイ 6:9–13）、第20課（ヨハネ 1）、第23課（マタイ 5）、第25課（ルカ 1:46–50。2026-12-22 から）、
+サイード方言版 第25課・ボハイラ方言版 第26課（ルカ 2:10–14。2026-12-25 から。tools/readings.py）。ボハイラ方言版 第26課は 11節 ⲡ︤ⲭ︦ⲥ︥、13節 ⲉ̀ⲫ︤ϯ︥、14節 ⲙ̀ⲫ︤ϯ︥（略記）が出る
+（11節は、コーパスが ⲛⲟⲩⲥⲱⲧⲏ ⲣⲉⲧⲉ と切っているので、その語も出る）。本文の中の節の番号で区切り、その節の原綴りの本文と比べる
 （補助記号・分かち書き・句読点は無視する）。節の番号の無い第19課は、9〜13 節をつないだ本文の中で一語ずつ探す。
 新約聖書でない課（サイード方言版 第22課、ボハイラ方言版 第21・22・24課）は調べない。ボハイラ方言版の第22・24課と第19課の結びは、lit.py で教会の本を引く。
 
@@ -20,8 +22,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import quotes as Q
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PASS = {'s': [('l19', 'snt', 'Matthew', 6, range(9, 14)), ('l20', 'snt', 'John', 1, None), ('l21', 'snt', 'Matthew', 5, None),
-              ('l23', 'snt', 'Luke', 15, None), ('l24', 'snt', '1_Corinthians', 13, None)],
-        'b': [('l19', 'bnt', 'Matthew', 6, range(9, 14)), ('l20', 'bnt', 'John', 1, None), ('l23', 'bnt', 'Matthew', 5, None), ('l25', 'bnt', 'Luke', 1, None)]}
+              ('l23', 'snt', 'Luke', 15, None), ('l24', 'snt', '1_Corinthians', 13, None), ('l25', 'snt', 'Luke', 2, None)],
+        'b': [('l19', 'bnt', 'Matthew', 6, range(9, 14)), ('l20', 'bnt', 'John', 1, None), ('l23', 'bnt', 'Matthew', 5, None), ('l25', 'bnt', 'Luke', 1, None), ('l26', 'bnt', 'Luke', 2, None)]}
 COP = r'[Ⲁ-⳿Ϣ-ϯ][Ⲁ-⳿Ϣ-ϯ̀-ͯ︤-︦⸗\-]*'
 def orig(corp, book, ch, vs):
     r = Q.D(corp).get((book, str(ch), str(vs)))
