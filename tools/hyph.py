@@ -87,7 +87,7 @@ def apply(t, d, st=None):
     EX = []
     def exist(m):
         nx = m.group(3)
-        if nx.startswith('ⲛ\u0300ⲧ') or nx in ('ⲛⲓⲃⲉⲛ', 'ⲛⲓⲙ', 'ⲙ\u0300ⲙⲟⲛ'): return m.group(0)
+        if nx.startswith('ⲛ\u0300ⲧ') or nx in ('ⲛⲓⲃⲉⲛ', 'ⲛⲓⲙ', 'ⲙ\u0300ⲙⲟⲛ', 'ⲇⲉ'): return m.group(0)      # ⲇⲉ：不定代名詞の ϩⲁⲛ-ⲟⲩⲟⲛ ⲇⲉ「ある人々は」（文法25、マタイ 28:17。2026-12-26 の 22:23 の回）
         st['ⲟⲩⲟⲛ・ⲙ̀ⲙⲟⲛ の後'] = st.get('ⲟⲩⲟⲛ・ⲙ̀ⲙⲟⲛ の後', 0) + 1; EX.append(m.group(1)[17:].split('<')[0] + '-' + nx)
         return m.group(1) + '-<wbr>' + m.group(2)
     head = re.sub(r'(<span class="rw">(?:ⲟⲩⲟⲛ|ⲙ\u0300ⲙⲟⲛ)</span></span>) ((?:<span class="copt" lang="cop">)?<span class="rb">' + RT + r'<span class="rw">([^<]+)</span>)', exist, head, flags=re.S)
