@@ -104,6 +104,9 @@ def apply(t, d, st=None):
         k = 'ⲛⲉ の後' if w == 'ⲛⲉ' else 'ⲉⲧⲉ の後'; st[k] = st.get(k, 0) + 1; CV.append(w + '-' + nx)
         return m.group(1) + '-<wbr>' + m.group(3)
     head = re.sub(r'(<span class="rw">(ⲉ\u0300?ⲧⲉ|ⲛⲉ)</span></span>(?:</span>)?) ((?:<span class="copt" lang="cop">)?<span class="rb"[^>]*>' + RT + r'<span class="rw">([^<]+)</span>)', conv, head, flags=re.S)
+    if d == 's':    # 冠詞の付いた ⲡ-ⲉⲧⲉ の後も同じ（ルカ 5:21 ⲛⲓⲙ ⲡ-ⲉⲧⲉ-ⲟⲩⲛ̄-ϭⲟⲙ ⲙ̄ⲙⲟ⸗ϥ。第12課「できる」と第17課「分裂文の実例」の 2 か所。2026-12-27 の 6:23 の回。グロスの付いた語の二行目は前から ⲡ-ⲉⲧⲉ-）
+        head, n = re.subn(r'(<span class="rw">ⲡ-ⲉⲧⲉ</span></span>(?:</span>)?) ((?:<span class="copt" lang="cop">)?<span class="rb"[^>]*>' + RT + r'<span class="rw">ⲟⲩⲛ\u0304-ϭⲟⲙ</span>)', r'\1-<wbr>\2', head, flags=re.S)
+        assert n == 2, n; st['ⲡ-ⲉⲧⲉ の後'] = n
     want = {'s': (23, 4, 2), 'b': (27, 22, 2)}[d]; got = (st.get('ⲉⲧⲉ の後', 0), st.get('ⲛⲉ の後', 0), st.get('ⲛⲉ「である」', 0)); assert got == want, (got, want, CV)
     head, n = re.subn(r'(<span class="rw">(?:ⲉ\u0300?ⲧⲉ|ⲛⲉ)</span></span></span>)( ?… ?<span class="copt" lang="cop"><span class="rb">' + RT + r'<span class="rw">ⲡⲉ</span>)', r'\1-\2', head, flags=re.S); st['ⲉⲧⲉ- … ⲡⲉ'] = n
     assert n == {'s': 2, 'b': 10}[d], n
