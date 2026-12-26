@@ -92,6 +92,21 @@ def apply(t, d, st=None):
         return m.group(1) + '-<wbr>' + m.group(2)
     head = re.sub(r'(<span class="rw">(?:ⲟⲩⲟⲛ|ⲙ\u0300ⲙⲟⲛ)</span></span>) ((?:<span class="copt" lang="cop">)?<span class="rb">' + RT + r'<span class="rw">([^<]+)</span>)', exist, head, flags=re.S)
     want = {'s': 5, 'b': 30}[d]; assert st.get('ⲟⲩⲟⲛ・ⲙ̀ⲙⲟⲛ の後', 0) == want, (st.get('ⲟⲩⲟⲛ・ⲙ̀ⲙⲟⲛ の後', 0), EX)
+    # (10) 転換詞 ⲉⲧⲉ（ⲉ̀ⲧⲉ）と ⲛⲉ の後は、ハイフン（2026-12-26、宮川さんの決定：決めることフォーム coptic-intro-20261226-02「二つともハイフン」）。
+    #     ⲉⲧⲉ ⲟⲩⲛ̄ⲧⲁ⸗ϥ → ⲉⲧⲉ-ⲟⲩⲛ̄ⲧⲁ⸗ϥ、ⲉ̀ⲧⲉ ⲟⲩⲟⲛ-ϣ̀ϫⲟⲙ → ⲉ̀ⲧⲉ-ⲟⲩⲟⲛ-ϣ̀ϫⲟⲙ、ⲛⲉ ⲟⲩⲟⲛ-ⲟⲩ-ⲣⲱⲙⲓ → ⲛⲉ-ⲟⲩⲟⲛ-ⲟⲩ-ⲣⲱⲙⲓ、ⲛⲉ ⲡⲓ-ⲥⲁϫⲓ ⲡⲉ → ⲛⲉ-ⲡⲓ-ⲥⲁϫⲓ ⲡⲉ。
+    #     グロスの無い語で、後ろに語が続くとき。型を示す「ⲉⲧⲉ … ⲡⲉ」「ⲛⲉ … ⲡⲉ」も ⲉⲧⲉ- … ⲡⲉ・ⲛⲉ- … ⲡⲉ（サイード方言版は前から ⲛⲉ- … ⲡⲉ）。
+    #     変えないもの：ⲫⲏ・ⲛⲏ と ⲉ̀ⲧⲉ の間の空白（2026-12-22 の決定）、名詞文の ⲛⲉ「である」（複数。マタイ 13:38 の ⲛⲉ ⲛ̄-ϣⲏⲣⲉ・ⲛⲁⲓ ⲛⲉ ⲛⲓ-ϣⲏⲣⲓ）、
+    #     グロスの付いた語（二行目は前から ⲉⲧⲉ-・ⲛⲉ-）、語として挙げるだけの ⲉⲧⲉ・ⲛⲉ。数が変わったら止まるので、足した所を目で見て数を直す
+    CV = []
+    def conv(m):
+        w, nx = m.group(2), m.group(4)
+        if w == 'ⲛⲉ' and nx in ('ⲛ\u0304-ϣⲏⲣⲉ', 'ⲛⲓ-ϣⲏⲣⲓ'): st['ⲛⲉ「である」'] = st.get('ⲛⲉ「である」', 0) + 1; return m.group(0)
+        k = 'ⲛⲉ の後' if w == 'ⲛⲉ' else 'ⲉⲧⲉ の後'; st[k] = st.get(k, 0) + 1; CV.append(w + '-' + nx)
+        return m.group(1) + '-<wbr>' + m.group(3)
+    head = re.sub(r'(<span class="rw">(ⲉ\u0300?ⲧⲉ|ⲛⲉ)</span></span>(?:</span>)?) ((?:<span class="copt" lang="cop">)?<span class="rb"[^>]*>' + RT + r'<span class="rw">([^<]+)</span>)', conv, head, flags=re.S)
+    want = {'s': (23, 4, 2), 'b': (27, 22, 2)}[d]; got = (st.get('ⲉⲧⲉ の後', 0), st.get('ⲛⲉ の後', 0), st.get('ⲛⲉ「である」', 0)); assert got == want, (got, want, CV)
+    head, n = re.subn(r'(<span class="rw">(?:ⲉ\u0300?ⲧⲉ|ⲛⲉ)</span></span></span>)( ?… ?<span class="copt" lang="cop"><span class="rb">' + RT + r'<span class="rw">ⲡⲉ</span>)', r'\1-\2', head, flags=re.S); st['ⲉⲧⲉ- … ⲡⲉ'] = n
+    assert n == {'s': 2, 'b': 10}[d], n
     # (8) サイード方言版：不定冠詞 ⲟⲩ- と名詞が一つの単位になっている語の読み「ウー…」を、決まりどおり「ウ・…」にする（2026-12-25 の 22:23 の回。7A-21 の漏れ）。
     #     もとの本文で続け書きだった語（ⲟⲩϩⲁⲓ など）は、カナに中黒が無く、xread.article_ou（ⲟⲩ だけの単位を直す）にも当たらなかった。
     #     ⲟⲩ-ⲁⲅⲅⲉⲗⲟⲥ ウ・アンゲロス、ⲟⲩ-ⲣⲱⲙⲉ ウ・ローメ と同じ読みにそろえる。語形が増えたら止まるので、冠詞＋名詞であることを目で確かめて足す
