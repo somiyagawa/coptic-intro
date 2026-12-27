@@ -107,6 +107,12 @@ def apply(t, d, st=None):
     if d == 's':    # 冠詞の付いた ⲡ-ⲉⲧⲉ の後も同じ（ルカ 5:21 ⲛⲓⲙ ⲡ-ⲉⲧⲉ-ⲟⲩⲛ̄-ϭⲟⲙ ⲙ̄ⲙⲟ⸗ϥ。第12課「できる」と第17課「分裂文の実例」の 2 か所。2026-12-27 の 6:23 の回。グロスの付いた語の二行目は前から ⲡ-ⲉⲧⲉ-）
         head, n = re.subn(r'(<span class="rw">ⲡ-ⲉⲧⲉ</span></span>(?:</span>)?) ((?:<span class="copt" lang="cop">)?<span class="rb"[^>]*>' + RT + r'<span class="rw">ⲟⲩⲛ\u0304-ϭⲟⲙ</span>)', r'\1-<wbr>\2', head, flags=re.S)
         assert n == 2, n; st['ⲡ-ⲉⲧⲉ の後'] = n
+    if d == 'b':    # ボハイラ方言版 第20課の注（コーパスの書き方を言う所）の ⲡ-ⲉⲧⲉ ⲛ̀ϧⲏⲧ⸗ϥ も同じ（2026-12-27 の 10:23 の回。同じ文の ⲉ̀ⲧⲉ-ⲛ̀ϧⲏⲧ⸗ϥ と同じ切り方）
+        head, n = re.subn(r'(<span class="rw">ⲡ-ⲉⲧⲉ</span></span>(?:</span>)?) ((?:<span class="copt" lang="cop">)?<span class="rb"[^>]*>' + RT + r'<span class="rw">ⲛ\u0300ϧⲏⲧ⸗ϥ</span>)', r'\1-<wbr>\2', head, flags=re.S)
+        assert n == 1, n; st['ⲡ-ⲉⲧⲉ の後'] = n
+        # 練習 21-1 の解答（課の中）の型 ⲛⲉ … ⲡⲉ は、読みの入れ子が二重で、下の型の式に当たらない。付録B の同じ解答と同じ ⲛⲉ- … ⲡⲉ にする
+        a = '<span class="rw">ⲛⲉ</span></span></span></span></span></span> … '; assert head.count(a) == 1, head.count(a)
+        head = head.replace(a, a[:-3] + '- … ')
     want = {'s': (23, 4, 2), 'b': (27, 22, 2)}[d]; got = (st.get('ⲉⲧⲉ の後', 0), st.get('ⲛⲉ の後', 0), st.get('ⲛⲉ「である」', 0)); assert got == want, (got, want, CV)
     head, n = re.subn(r'(<span class="rw">(?:ⲉ\u0300?ⲧⲉ|ⲛⲉ)</span></span></span>)( ?… ?<span class="copt" lang="cop"><span class="rb">' + RT + r'<span class="rw">ⲡⲉ</span>)', r'\1-\2', head, flags=re.S); st['ⲉⲧⲉ- … ⲡⲉ'] = n
     assert n == {'s': 2, 'b': 10}[d], n
